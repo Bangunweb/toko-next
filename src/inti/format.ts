@@ -35,6 +35,20 @@ export const ringkas = (n: Angka) => (n === null || n === undefined ? '-' : ring
 export const tanggal = (iso?: string | null) => (sah(iso) ? tglF.format(sah(iso)!) : '-');
 export const tanggalJam = (iso?: string | null) => (sah(iso) ? tglJamF.format(sah(iso)!) : '-');
 export const jam = (iso?: string | null) => (sah(iso) ? jamF.format(sah(iso)!) : '-');
+const hariF = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' });
+const tglJamPendekF = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Asia/Jakarta',
+});
+/** Batas waktu: "20.09" bila hari ini, selain itu "19 Des, 20.09" (mis. tagihan yang berlaku sampai besok). */
+export const batasWaktu = (iso?: string | null) => {
+  const d = sah(iso);
+  if (!d) return '-';
+  return hariF.format(d) === hariF.format(new Date()) ? jamF.format(d) : tglJamPendekF.format(d);
+};
 /** Tanggal pendek untuk sumbu grafik (input YYYY-MM-DD). */
 export const tanggalPendek = (ymd?: string) => (ymd ? tglPendekF.format(new Date(`${ymd}T00:00:00Z`)) : '');
 

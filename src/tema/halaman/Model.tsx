@@ -1,5 +1,6 @@
 'use client';
 // Daftar model AI: filter jenis + cari, harga per 1 juta token. MILIK ANDA.
+// Daftar panjang dipotong BATAS baris (tombol "Tampilkan semua"); kolom Konteks hanya tampil bila sebagian besar model punya datanya.
 import type { Model as TModel } from '@bangunweb/toko';
 import { useMemo, useState } from 'react';
 import { angka, ringkas, rupiah } from '@/inti/format';
@@ -9,12 +10,14 @@ import { Ikon } from '../ikon';
 import { KotakGalat, Memuat } from '../Komponen';
 
 const JENIS = ['text', 'image', 'audio', 'video', 'embedding'] as const;
+const BATAS = 30;
 const harga = (n?: number | null) => (n === null || n === undefined ? '-' : rupiah(n));
 
 export default function Model({ awal }: { awal: TModel[] | null }) {
   const { data, galat, memuat, muatUlang } = useModel(undefined, awal);
   const [jenis, setJenis] = useState('semua');
   const [cari, setCari] = useState('');
+  const [semua, setSemua] = useState(false);
   const models = data ?? [];
   const ada = useMemo(() => JENIS.filter((k) => models.some((m) => (m.kind || 'text') === k)), [models]);
   const tampil = models.filter(
@@ -22,6 +25,9 @@ export default function Model({ awal }: { awal: TModel[] | null }) {
       (jenis === 'semua' || (m.kind || 'text') === jenis) &&
       (!cari || `${m.name} ${m.id} ${m.family || ''}`.toLowerCase().includes(cari.toLowerCase())),
   );
+  const adaKonteks = models.filter((m) => m.context).length * 2 >= models.length;
+  const potong = !semua && !cari && tampil.length > BATAS;
+  const baris = potong ? tampil.slice(0, BATAS) : tampil;
 
   return (
     <>
@@ -40,7 +46,15 @@ export default function Model({ awal }: { awal: TModel[] | null }) {
               <fieldset className="filter">
                 <legend className="sr-only">{t('model.kol_jenis')}</legend>
                 {['semua', ...ada].map((k) => (
-                  <button key={k} type="button" aria-pressed={k === jenis} onClick={() => setJenis(k)}>
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={k === jenis}
+                    onClick={() => {
+                      setJenis(k);
+                      setSemua(false);
+                    }}
+                  >
                     {k === 'semua' ? t('model.semua') : t(`model.jenis.${k}`)}
                   </button>
                 ))}
@@ -70,13 +84,15 @@ export default function Model({ awal }: { awal: TModel[] | null }) {
                     <th scope="col" className="kanan">
                       {t('model.kol_keluar')}
                     </th>
-                    <th scope="col" className="kanan">
-                      {t('model.kol_konteks')}
-                    </th>
+                    {adaKonteks ? (
+                      <th scope="col" className="kanan">
+                        {t('model.kol_konteks')}
+                      </th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody>
-                  {tampil.map((m) => (
+                  {baris.map((m) => (
                     <tr key={m.id}>
                       <td>
                         <span className="tabel-model-nama">{m.name}</span>
@@ -94,14 +110,23 @@ export default function Model({ awal }: { awal: TModel[] | null }) {
                       <td className="kanan" data-label={t('model.kol_keluar')}>
                         {harga(m.output_per_million)}
                       </td>
-                      <td className="kanan" data-label={t('model.kol_konteks')}>
-                        {m.context ? ringkas(m.context) : '-'}
-                      </td>
+                      {adaKonteks ? (
+                        <td className="kanan" data-label={t('model.kol_konteks')}>
+                          {m.context ? ringkas(m.context) : '-'}
+                        </td>
+                      ) : null}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            {potong ? (
+              <div className="kartu-kaki" style={{ textAlign: 'center' }}>
+                <button type="button" className="tombol" onClick={() => setSemua(true)}>
+                  {t('model.tampilkan_semua', { n: angka(tampil.length) })}
+                </button>
+              </div>
+            ) : null}
             {tampil.length === 0 ? (
               <div className="kosong">
                 <Ikon nama="cari" />

@@ -2,7 +2,7 @@
 // Isi saldo: pilih paket / nominal bebas, kupon, ringkasan, buat tagihan QRIS. MILIK ANDA.
 import type { CouponResult } from '@bangunweb/toko';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buatPesanan } from '@/inti/bayar';
 import { rupiah } from '@/inti/format';
 import { kodeGalat, pesanGalat } from '@/inti/galat';
@@ -27,6 +27,17 @@ export default function IsiSaldo() {
   const [pesanBayar, setPesanBayar] = useState<{ jenis: 'galat' | 'peringatan'; teks: string } | null>(null);
   const [sibuk, setSibuk] = useState(false);
   const [modeBebas, setModeBebas] = useState(false);
+  // Bilah bayar lengket (HP/tablet, .bilah-bayar di gaya.css) disembunyikan saat kartu Ringkasan terlihat.
+  const ringkasanRef = useRef<HTMLElement | null>(null);
+  const [ringkasanTampak, setRingkasanTampak] = useState(false);
+  const adaData = !!data;
+  useEffect(() => {
+    const el = ringkasanRef.current;
+    if (!adaData || !el || !('IntersectionObserver' in window)) return;
+    const o = new IntersectionObserver(([m]) => setRingkasanTampak(!!m?.isIntersecting));
+    o.observe(el);
+    return () => o.disconnect();
+  }, [adaData]);
 
   // Pilihan awal dari ?paket= atau ?bebas=1, selain itu paket berlabel / pertama.
   useEffect(() => {
@@ -90,7 +101,7 @@ export default function IsiSaldo() {
     }
   }
 
-  async function bayar() {
+  async function bayar(dariBilah = false) {
     setPesanBayar(null);
     setSibuk(true);
     try {
@@ -102,11 +113,19 @@ export default function IsiSaldo() {
     } catch (e) {
       setSibuk(false);
       setPesanBayar({ jenis: kodeGalat(e) === 'email_unverified' ? 'peringatan' : 'galat', teks: pesanGalat(e) });
+      // Pesan galat ada di kartu Ringkasan: bawa pelanggan ke sana bila bayar dari bilah bawah.
+      if (dariBilah) ringkasanRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 
   const k = kupon?.hasil;
   const bisaBayar = modeBebas ? nominalSah : !!paket;
+  const bilahNama = modeBebas
+    ? t('isi_saldo.bebas')
+    : paket
+      ? `${paket.name} · ${t('isi_saldo.total')}`
+      : t('isi_saldo.belum_pilih');
+  const bilahTotal = modeBebas ? (nominal ? rupiah(n) : '') : paket ? rupiah(k ? k.total : paket.total) : '';
   const baris = (a: string, b: string, kuat?: boolean) => (
     <div className="baris">
       <span>{a}</span>
@@ -193,7 +212,11 @@ export default function IsiSaldo() {
             </section>
           ) : null}
         </div>
-        <aside className="kartu" style={{ position: 'sticky', top: 'calc(var(--tinggi-kepala) + 72px)' }}>
+        <aside
+          ref={ringkasanRef}
+          className="kartu"
+          style={{ position: 'sticky', top: 'calc(var(--tinggi-kepala) + 72px)' }}
+        >
           <div className="kartu-kepala">
             <h2>{t('isi_saldo.ringkasan')}</h2>
           </div>
@@ -220,13 +243,23 @@ export default function IsiSaldo() {
             <div aria-live="polite">
               {pesanBayar ? <Pesan jenis={pesanBayar.jenis}>{pesanBayar.teks}</Pesan> : null}
             </div>
-            <Tombol varian="utama" besar penuh sibuk={sibuk} disabled={!bisaBayar} onClick={bayar}>
+            <Tombol varian="utama" besar penuh sibuk={sibuk} disabled={!bisaBayar} onClick={() => bayar()}>
               <Ikon nama="qr" kelas="ikon-kecil" />
               {t('isi_saldo.bayar')}
             </Tombol>
           </div>
         </aside>
       </div>
+      <section className="bilah-bayar" aria-label={t('isi_saldo.ringkasan')} hidden={ringkasanTampak}>
+        <div className="bilah-bayar-teks">
+          <span className="bilah-bayar-nama">{bilahNama}</span>
+          <strong className="bilah-bayar-total angka">{bilahTotal}</strong>
+        </div>
+        <Tombol varian="utama" sibuk={sibuk} disabled={!bisaBayar} onClick={() => bayar(true)}>
+          <Ikon nama="qr" kelas="ikon-kecil" />
+          {t('isi_saldo.bayar_singkat')}
+        </Tombol>
+      </section>
     </>
   );
 }

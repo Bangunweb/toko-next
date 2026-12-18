@@ -9,6 +9,14 @@ interface Bagian {
   isi: string;
 }
 
+/** Ganti {toko}. Nama kosong (data toko gagal dimuat) → "kami", huruf besar bila di awal kalimat. */
+function isiToko(teks: string, toko: string) {
+  const nama = toko || t('legal.toko_kosong');
+  return teks.replace(/\{toko\}/g, (_, i: number) =>
+    !toko && /(^|[.!?]\s+)$/.test(teks.slice(0, i)) ? nama.charAt(0).toUpperCase() + nama.slice(1) : nama,
+  );
+}
+
 export default function Legal({ jenis, store }: { jenis: 'syarat' | 'privasi'; store: Store | null }) {
   const toko = store?.name || '';
   const c = store?.contact || {};
@@ -32,7 +40,7 @@ export default function Legal({ jenis, store }: { jenis: 'syarat' | 'privasi'; s
           {tDaftar<Bagian>(`legal.${jenis}`).map((b) => (
             <Fragment key={b.judul}>
               <h2>{b.judul}</h2>
-              <p>{b.isi.replace(/\{toko\}/g, toko)}</p>
+              <p>{isiToko(b.isi, toko)}</p>
             </Fragment>
           ))}
           {kontak.length ? (

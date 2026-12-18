@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { urlAman } from '@/inti/alamat';
 import { pantauPesanan, simpanQr, sumberQr } from '@/inti/bayar';
-import { hitungMundur, jam, rupiah } from '@/inti/format';
+import { batasWaktu, hitungMundur, rupiah } from '@/inti/format';
 import { dibatalkan, kodeGalat, pesanGalat } from '@/inti/galat';
 import { useMuat } from '@/inti/hooks';
 import { useSesi } from '@/inti/sesi';
@@ -226,7 +226,7 @@ export default function Tagihan() {
             {akhir ? (
               <div className="redup kecil">
                 {t('tagihan.sisa')} <span className="hitung-mundur">{hitungMundur(akhir - sekarang)}</span> ·{' '}
-                {t('tagihan.berlaku')} {jam(data.expires_at)}
+                {t('tagihan.berlaku')} {batasWaktu(data.expires_at)}
               </div>
             ) : null}
             {toko.isDemo ? (

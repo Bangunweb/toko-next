@@ -20,11 +20,14 @@ export default function Verifikasi() {
   const [jeda, setJeda] = useState(0);
   const mengirim = useRef(false);
   const kodeUrl = useRef('');
+  // Kode terakhir yang ditolak server + pesannya: kode yang sama tidak dikirim lagi (tidak menghabiskan percobaan).
+  const ditolak = useRef<{ kode: string; pesan: string } | null>(null);
 
   const verifikasi = useCallback(
     async (k: string) => {
       if (mengirim.current) return;
       if (!/^\d{6}$/.test(k)) return setGalatKode(t('verifikasi.kode'));
+      if (ditolak.current?.kode === k) return setGalatKode(ditolak.current.pesan);
       mengirim.current = true;
       setSibuk(true);
       setPesan(null);
@@ -36,8 +39,10 @@ export default function Verifikasi() {
         setSibuk(false);
         if (kodeGalat(err) === 'already_verified') return router.replace('/dasbor');
         const fi = galatIsian(err);
-        if (fi.code) setGalatKode(fi.code);
-        else setPesan({ jenis: 'galat', teks: pesanGalat(err) });
+        if (fi.code) {
+          ditolak.current = { kode: k, pesan: fi.code };
+          setGalatKode(fi.code);
+        } else setPesan({ jenis: 'galat', teks: pesanGalat(err) });
       }
     },
     [toko, router],

@@ -24,7 +24,7 @@ body {
   font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.6;
-  word-spacing: 0.02em;
+  word-spacing: 0.05em;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -180,6 +180,13 @@ main {
   gap: 10px;
   align-items: flex-start;
   padding: 0;
+}
+
+/* Tombol "Coba lagi" di pita galat (server lambat/putus) */
+.banner .tombol {
+  flex: none;
+  margin: -4px 0 -4px auto;
+  color: var(--tinta);
 }
 
 /* ===== KEPALA ===== */
@@ -2263,5 +2270,88 @@ dialog.dialog::backdrop {
 
   .isi-saldo-tata aside {
     position: static !important;
+  }
+
+  .isi-saldo-tata {
+    padding-bottom: 76px;
+  }
+}
+
+/* Bilah bayar lengket di bawah (HP/tablet): total + tombol Bayar selalu terlihat. */
+.bilah-bayar {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .bilah-bayar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--kartu);
+    border-top: 1px solid var(--garis);
+    box-shadow: 0 -8px 24px -16px rgb(16 24 40 / 35%);
+  }
+
+  .bilah-bayar[hidden] {
+    display: none;
+  }
+
+  .bilah-bayar-teks {
+    display: grid;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .bilah-bayar-nama {
+    overflow: hidden;
+    font-size: 12.5px;
+    color: var(--tinta-2);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .bilah-bayar-total {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bilah-bayar .tombol {
+    flex: none;
+  }
+}
+
+/* Kartu paket ringkas di HP: dua kolom, rincian harga cukup di Ringkasan. */
+@media (max-width: 560px) {
+  .isi-saldo-tata .grid-paket {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .isi-saldo-tata .paket {
+    padding: 14px;
+  }
+
+  .isi-saldo-tata .paket-atas {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .isi-saldo-tata .paket-harga {
+    margin-top: 8px;
+    font-size: 21px;
+  }
+
+  .isi-saldo-tata .paket-terima {
+    font-size: 12.5px;
+  }
+
+  .isi-saldo-tata .paket-rinci {
+    display: none;
   }
 }
