@@ -1,5 +1,13 @@
 # toko-next
 
+## 1.0.2
+
+### Patch Changes
+
+- Paket terbit di npm: starter HTML kembali memuat SDK dari jsDelivr (cadangan salinan lokal tetap), template Next.js bergantung ke `@bangunweb/toko` dari npm, dokumentasi tanpa kotak "npm belum terbit".
+- Updated dependencies
+  - @bangunweb/toko@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes
