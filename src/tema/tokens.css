@@ -1,0 +1,69 @@
+/*
+ * Token tampilan (MILIK ANDA — bebas diubah, tidak disentuh pembaruan otomatis).
+ * --warna-merek diisi otomatis dari warna toko di panel. Komponen ada di gaya.css.
+ */
+
+/* ===== 1. TOKEN ===== */
+:root {
+  --warna-merek: #1f4fd8;
+  --merek-teks: #ffffff;
+  --merek-tautan: var(--warna-merek);
+  --merek-lembut: color-mix(in srgb, var(--warna-merek) 9%, var(--kartu));
+  --merek-garis: color-mix(in srgb, var(--warna-merek) 28%, var(--garis));
+
+  --latar: #f5f6f8;
+  --latar-2: #eceef2;
+  --kartu: #ffffff;
+  --tinta: #0e1726;
+  --tinta-2: #475163;
+  --tinta-3: #5f6879;
+  --garis: #e3e6ee;
+  --garis-kuat: #cdd3de;
+  --kode-latar: #0f1520;
+  --kode-tinta: #dfe6f0;
+
+  --sukses: #0f7a4a;
+  --sukses-lembut: #e7f5ee;
+  --peringatan: #8a5200;
+  --peringatan-lembut: #fdf3e2;
+  --bahaya: #b42318;
+  --bahaya-lembut: #fdecea;
+
+  --font-ui: var(--font-jakarta, "Plus Jakarta Sans"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-judul: var(--font-newsreader, "Newsreader"), "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-kode: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --radius: 12px;
+  --radius-kecil: 8px;
+  --bayangan: 0 1px 2px rgb(16 24 40 / 5%);
+  --bayangan-angkat: 0 12px 32px -12px rgb(16 24 40 / 18%);
+  --lebar: 1160px;
+  --tinggi-kepala: 64px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --latar: #0c1017;
+    --latar-2: #121822;
+    --kartu: #141a24;
+    --tinta: #e9edf3;
+    --tinta-2: #b3bccb;
+    --tinta-3: #8a94a6;
+    --garis: #242c39;
+    --garis-kuat: #344052;
+    --kode-latar: #0a0e14;
+    --merek-tautan: color-mix(in srgb, var(--warna-merek) 62%, #ffffff);
+    --merek-lembut: color-mix(in srgb, var(--warna-merek) 16%, var(--kartu));
+    --sukses: #4ccf8e;
+    --sukses-lembut: #10261c;
+    --peringatan: #f0b45a;
+    --peringatan-lembut: #2a1f0e;
+    --bahaya: #ff8a80;
+    --bahaya-lembut: #2c1414;
+    --bayangan: 0 1px 2px rgb(0 0 0 / 30%);
+    --bayangan-angkat: 0 16px 40px -16px rgb(0 0 0 / 60%);
+  }
+}
+

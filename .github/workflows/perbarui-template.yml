@@ -1,0 +1,117 @@
+# Perbarui template: tiap Senin (atau manual) cek rilis terbaru Bangunweb/toko-next. Bila lebih baru dari .mitra-kit-version,
+# ganti HANYA src/inti/** + versi @bangunweb/toko di package.json + .mitra-kit-version, lalu buka Pull Request.
+# Folder tampilan Anda (tema) tidak pernah disentuh. Bila Actions tidak boleh membuat PR, dibuat issue berisi langkah manual.
+# Aktifkan: Settings → Actions → General → Workflow permissions: "Read and write" + "Allow GitHub Actions to create … pull requests".
+name: Perbarui template
+
+on:
+  schedule:
+    - cron: "23 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: perbarui-template
+  cancel-in-progress: false
+
+jobs:
+  perbarui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Repo sumber template sendiri tidak perlu memperbarui dirinya.
+    if: github.repository != 'Bangunweb/toko-next'
+    env:
+      SUMBER: Bangunweb/toko-next
+      INTI: src/inti
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bandingkan versi
+        id: versi
+        run: |
+          set -euo pipefail
+          sekarang=$(tr -d ' \r\n' < .mitra-kit-version 2>/dev/null || echo 0.0.0)
+          terbaru=$(gh api "repos/$SUMBER/releases/latest" --jq .tag_name | sed 's/^v//')
+          echo "sekarang=$sekarang" >> "$GITHUB_OUTPUT"
+          echo "terbaru=$terbaru" >> "$GITHUB_OUTPUT"
+          tertinggi=$(printf '%s\n%s\n' "$sekarang" "$terbaru" | sort -V | tail -1)
+          if [ "$sekarang" != "$terbaru" ] && [ "$tertinggi" = "$terbaru" ]; then
+            echo "baru=true" >> "$GITHUB_OUTPUT"
+            echo "Versi baru: $sekarang → $terbaru"
+          else
+            echo "baru=false" >> "$GITHUB_OUTPUT"
+            echo "Sudah terbaru ($sekarang)."
+          fi
+
+      - name: Terapkan pembaruan dan buka PR
+        if: steps.versi.outputs.baru == 'true'
+        env:
+          V: ${{ steps.versi.outputs.terbaru }}
+          LAMA: ${{ steps.versi.outputs.sekarang }}
+        run: |
+          set -euo pipefail
+          cabang="perbarui/mitra-kit-v$V"
+          if git ls-remote --exit-code --heads origin "$cabang" >/dev/null 2>&1; then
+            echo "Cabang $cabang sudah ada (PR sebelumnya belum digabung)."
+            exit 0
+          fi
+          kerja="$RUNNER_TEMP/sumber"
+          mkdir -p "$kerja"
+          gh api "repos/$SUMBER/tarball/v$V" > "$RUNNER_TEMP/sumber.tgz"
+          tar -xzf "$RUNNER_TEMP/sumber.tgz" -C "$kerja" --strip-components=1
+          test -d "$kerja/$INTI" || { echo "Folder $INTI tidak ada di rilis v$V"; exit 1; }
+
+          rm -rf "$INTI"
+          mkdir -p "$(dirname "$INTI")"
+          cp -a "$kerja/$INTI" "$INTI"
+          echo "$V" > .mitra-kit-version
+          if [ -f package.json ] && [ -f "$kerja/package.json" ]; then
+            # Samakan versi SDK @bangunweb/toko dengan rilis (bagian lain package.json tidak disentuh).
+            node -e '
+              const fs = require("fs");
+              const [milik, sumber] = process.argv.slice(1).map((p) => JSON.parse(fs.readFileSync(p, "utf8")));
+              const v = sumber.dependencies?.["@bangunweb/toko"];
+              if (v && milik.dependencies) { milik.dependencies["@bangunweb/toko"] = v; }
+              fs.writeFileSync(process.argv[1], JSON.stringify(milik, null, 2) + "\n");
+            ' package.json "$kerja/package.json"
+          fi
+
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "Tidak ada perubahan berkas."
+            exit 0
+          fi
+
+          catatan=$(gh api "repos/$SUMBER/releases/tags/v$V" --jq .body 2>/dev/null || true)
+          badan="$RUNNER_TEMP/badan.md"
+          {
+            echo "Pembaruan otomatis Mitra Kit **v$LAMA → v$V**."
+            echo
+            echo "Yang diganti: \`$INTI/**\`, \`.mitra-kit-version\`, versi \`@bangunweb/toko\` di package.json."
+            echo "Folder tampilan Anda tidak disentuh. Periksa pratinjau/deploy lalu gabungkan PR ini."
+            echo
+            echo "### Catatan rilis"
+            echo "${catatan:-Lihat https://github.com/$SUMBER/releases/tag/v$V}"
+          } > "$badan"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$cabang"
+          git add -A
+          git commit -m "Perbarui Mitra Kit ke v$V"
+          git push origin "$cabang"
+          if ! gh pr create --title "Perbarui Mitra Kit ke v$V" --body-file "$badan" --base "${{ github.event.repository.default_branch }}" --head "$cabang"; then
+            echo "PR tidak bisa dibuat (setelan Actions). Membuat issue berisi langkah manual."
+            {
+              echo "Versi baru Mitra Kit **v$V** sudah tersedia dan perubahan sudah didorong ke cabang \`$cabang\`."
+              echo
+              echo "GitHub Actions belum diizinkan membuat Pull Request. Pilih salah satu:"
+              echo "1. Buka **Pull requests → New pull request**, pilih cabang \`$cabang\`, lalu buat PR sendiri; atau"
+              echo "2. Aktifkan **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**, hapus cabang itu, lalu jalankan ulang workflow ini."
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "Pembaruan Mitra Kit v$V siap digabung" --body-file "$RUNNER_TEMP/issue.md"
+          fi

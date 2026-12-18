@@ -1,0 +1,8 @@
+# Netlify: tombol "Deploy to Netlify" membaca bagian [template.environment] untuk menanyakan isian.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[template.environment]
+  NEXT_PUBLIC_TOKO_API_URL = "Alamat API toko dari panel mitra (Saluran > Website sendiri), mis. https://namatoko.bangunweb.com"
+  NEXT_PUBLIC_TOKO_KEY = "Kunci publik pk_live_... dari panel mitra. Kosongkan untuk mode contoh."
