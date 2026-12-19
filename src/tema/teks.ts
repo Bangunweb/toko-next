@@ -24,8 +24,9 @@ export const TEKS = {
   galat_origin: {
     judul: 'Alamat website ini belum didaftarkan di panel toko.',
     isi: 'Buka panel mitra, menu Saluran lalu Website sendiri, dan tambahkan alamat {origin}.',
-    // Untuk pengunjung biasa (petunjuk panel di atas hanya tampil di localhost atau dengan ?debug).
-    pengunjung: 'Toko sedang disiapkan. Silakan coba lagi beberapa saat lagi.',
+    // Di alamat online (bukan localhost/?debug). Tetap memberi tahu pemilik toko apa yang harus dilakukan.
+    pengunjung:
+      'Website ini belum tersambung ke toko. Pemilik toko: daftarkan alamat {origin} di panel mitra, menu Saluran lalu Website sendiri, kartu Alamat website yang diizinkan.',
   },
   nav: {
     beranda: 'Beranda',

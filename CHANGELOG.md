@@ -1,5 +1,11 @@
 # toko-next
 
+## 1.0.3
+
+### Patch Changes
+
+- @bangunweb/toko@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

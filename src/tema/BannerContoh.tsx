@@ -29,7 +29,7 @@ export function BannerContoh() {
                     {t('galat_origin.isi', { origin: window.location.origin })}
                   </>
                 ) : (
-                  t('galat_origin.pengunjung')
+                  t('galat_origin.pengunjung', { origin: window.location.origin })
                 )
               ) : (
                 pesanGalat(galatToko)
