@@ -18,6 +18,9 @@ export default function TidakDitemukan() {
           <Link className="tombol tombol-utama" href="/">
             {t('tak_ada.beranda')}
           </Link>
+          <Link className="tombol" href="/model">
+            {t('tak_ada.model')}
+          </Link>
           {sesi ? (
             <Link className="tombol" href="/dasbor">
               {t('tak_ada.dasbor')}

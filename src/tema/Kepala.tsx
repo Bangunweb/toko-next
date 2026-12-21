@@ -1,5 +1,5 @@
 'use client';
-// Kepala situs: logo, menu, tombol masuk/daftar/dasbor, menu HP. MILIK ANDA.
+// Kepala situs publik: logo, menu (Model, Harga, Panduan, Kalkulator, FAQ), Masuk + Daftar gratis, menu HP. MILIK ANDA.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -8,10 +8,12 @@ import { t } from '@/inti/teks';
 import { Ikon, type NamaIkon } from './ikon';
 import { Logo } from './Logo';
 
-const NAV: [string, string, NamaIkon][] = [
-  ['/', 'nav.beranda', 'rumah'],
-  ['/harga', 'nav.harga', 'tag'],
+export const NAV_PUBLIK: [string, string, NamaIkon][] = [
   ['/model', 'nav.model', 'model'],
+  ['/harga', 'nav.harga', 'tag'],
+  ['/panduan', 'nav.panduan', 'buku'],
+  ['/#kalkulator', 'nav.kalkulator', 'kalkulator'],
+  ['/#faq', 'nav.faq', 'info'],
 ];
 
 export function Kepala() {
@@ -20,14 +22,15 @@ export function Kepala() {
   const [buka, setBuka] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tutup menu tiap pindah halaman
   useEffect(() => setBuka(false), [jalur]);
-  const aktif = (j: string) => (jalur === j ? 'page' : undefined);
+  const aktif = (j: string) =>
+    !j.includes('#') && (jalur === j || jalur.startsWith(`${j}/`)) ? ('page' as const) : undefined;
 
   return (
     <header className="kepala">
       <div className="wadah">
         <Logo store={store} />
         <nav className="nav" aria-label="Utama">
-          {NAV.map(([j, k]) => (
+          {NAV_PUBLIK.map(([j, k]) => (
             <Link key={j} href={j} aria-current={aktif(j)}>
               {t(k)}
             </Link>
@@ -35,22 +38,22 @@ export function Kepala() {
         </nav>
         <div className="kepala-aksi">
           {sesi ? (
-            <Link className="tombol tombol-utama sembunyi-hp" href="/dasbor">
+            <Link className="tombol tombol-utama tombol-kecil sembunyi-hp" href="/dasbor">
               {t('nav.dasbor')}
             </Link>
           ) : (
             <>
-              <Link className="tombol tombol-hantu sembunyi-hp" href="/masuk">
+              <Link className="tombol tombol-hantu tombol-kecil sembunyi-hp" href="/masuk">
                 {t('nav.masuk')}
               </Link>
-              <Link className="tombol tombol-utama sembunyi-hp" href="/daftar">
-                {t('nav.daftar')}
+              <Link className="tombol tombol-utama tombol-kecil" href="/daftar">
+                {t('nav.daftar_gratis')}
               </Link>
             </>
           )}
           <button
             type="button"
-            className="tombol tombol-hantu tombol-ikon tombol-menu"
+            className="tombol tombol-ikon tombol-menu"
             aria-expanded={buka}
             aria-controls="menu-hp"
             aria-label={t('nav.menu')}
@@ -60,9 +63,10 @@ export function Kepala() {
           </button>
         </div>
       </div>
+      {/* Tautan jangkar (/#kalkulator) tidak mengganti alamat halaman: tutup menu HP sesudah diklik. */}
       <div className="menu-hp" id="menu-hp" hidden={!buka}>
-        {NAV.map(([j, k, i]) => (
-          <Link key={j} href={j} aria-current={aktif(j)}>
+        {NAV_PUBLIK.map(([j, k, i]) => (
+          <Link key={j} href={j} aria-current={aktif(j)} onClick={() => setBuka(false)}>
             <Ikon nama={i} />
             {t(k)}
           </Link>
@@ -78,7 +82,7 @@ export function Kepala() {
               {t('nav.masuk')}
             </Link>
             <Link className="tombol tombol-utama" href="/daftar">
-              {t('nav.daftar')}
+              {t('nav.daftar_gratis')}
             </Link>
           </>
         )}

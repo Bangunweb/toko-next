@@ -1,14 +1,21 @@
 import type { MetadataRoute } from 'next';
+import { urlDetail } from '@/inti/katalog';
 import { dataPublik } from '@/inti/server';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { store } = await dataPublik();
+  const { store, models } = await dataPublik();
   const dasar = (process.env.NEXT_PUBLIC_SITE_URL || store?.site_url || 'http://localhost:3000').replace(/\/$/, '');
-  return ['', '/harga', '/model', '/daftar', '/syarat', '/privasi'].map((j) => ({
+  const halaman = ['', '/model', '/harga', '/panduan', '/daftar', '/syarat', '/privasi'].map((j) => ({
     url: `${dasar}${j}`,
-    changeFrequency: 'weekly',
+    changeFrequency: 'weekly' as const,
     priority: j === '' ? 1 : 0.7,
   }));
+  const detail = (models || []).map((m) => ({
+    url: `${dasar}${urlDetail(m)}`,
+    changeFrequency: 'weekly' as const,
+    priority: 0.5,
+  }));
+  return [...halaman, ...detail];
 }

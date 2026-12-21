@@ -1,17 +1,10 @@
-// Tata dasbor: menu samping + pelindung wajib masuk.
+// Tata dasbor: kerangka bersidebar (src/tema/KerangkaDasbor.tsx) + pelindung wajib masuk.
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { WajibMasuk } from '@/inti/sesi';
-import { Memuat, MenuDasbor } from '@/tema/Komponen';
+import { KerangkaDasbor } from '@/tema/KerangkaDasbor';
+
+export const metadata: Metadata = { robots: { index: false } };
 
 export default function TataDasbor({ children }: { children: ReactNode }) {
-  return (
-    <div className="wadah">
-      <div className="dasbor">
-        <MenuDasbor />
-        <section className="dasbor-isi">
-          <WajibMasuk memuat={<Memuat baris={4} />}>{children}</WajibMasuk>
-        </section>
-      </div>
-    </div>
-  );
+  return <KerangkaDasbor>{children}</KerangkaDasbor>;
 }

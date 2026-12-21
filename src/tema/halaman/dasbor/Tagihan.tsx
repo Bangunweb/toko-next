@@ -3,7 +3,7 @@
 import type { Customer, Order } from '@bangunweb/toko';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { urlAman } from '@/inti/alamat';
 import { pantauPesanan, simpanQr, sumberQr } from '@/inti/bayar';
 import { batasWaktu, hitungMundur, rupiah } from '@/inti/format';
@@ -12,6 +12,7 @@ import { useMuat } from '@/inti/hooks';
 import { useSesi } from '@/inti/sesi';
 import { t, tDaftar } from '@/inti/teks';
 import { Ikon, type NamaIkon } from '../../ikon';
+import { useSaldoDasbor } from '../../KerangkaDasbor';
 import { JudulDasbor, KotakGalat, Memuat } from '../../Komponen';
 import { useToast } from '../../Toast';
 import { Tombol } from '../../Tombol';
@@ -19,6 +20,7 @@ import { Tombol } from '../../Tombol';
 export default function Tagihan() {
   const { toko } = useSesi();
   const { toast, konfirmasi } = useToast();
+  const { segarkan } = useSaldoDasbor();
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
   const sah = Number.isInteger(id) && id > 0;
@@ -69,6 +71,13 @@ export default function Tagihan() {
       })
       .catch(() => undefined);
   }, [perluQrBaru]);
+
+  // Baru saja lunas (pending → paid): perbarui saldo di bilah atas dasbor.
+  const statusLama = useRef(status);
+  useEffect(() => {
+    if (statusLama.current === 'pending' && status === 'paid') void segarkan();
+    statusLama.current = status;
+  }, [status, segarkan]);
 
   // Saldo terbaru saat dibuka langsung dalam keadaan lunas.
   useEffect(() => {

@@ -1,12 +1,10 @@
 'use client';
-// Komponen tampilan yang dipakai beberapa halaman. MILIK ANDA.
-import type { Model, Order, Package } from '@bangunweb/toko';
+// Komponen tampilan yang dipakai beberapa halaman (komponen etalase v1.1 ada di Etalase.tsx). MILIK ANDA.
+import type { Package } from '@bangunweb/toko';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { angka, rupiah, tanggalJam, tanggalPendek } from '@/inti/format';
+import { type ReactNode, useState } from 'react';
+import { rupiah } from '@/inti/format';
 import { pesanGalat } from '@/inti/galat';
-import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { Ikon, type NamaIkon } from './ikon';
 
@@ -113,23 +111,6 @@ function IsiPaket({ p }: { p: Package }) {
   );
 }
 
-/** Kartu paket dengan tombol beli (ke isi saldo; belum masuk → masuk dulu). */
-export function KartuPaket({ p }: { p: Package }) {
-  const { sesi } = useSesi();
-  const tujuan = `/dasbor/isi-saldo?paket=${encodeURIComponent(p.slug)}`;
-  return (
-    <article className={`kartu paket${sorot(p) ? ' paket-sorot' : ''}`}>
-      <IsiPaket p={p} />
-      <Link
-        className={`tombol ${sorot(p) ? 'tombol-utama' : ''} tombol-penuh`}
-        href={sesi ? tujuan : `/masuk?ke=${encodeURIComponent(tujuan)}`}
-      >
-        {t('harga.beli')}
-      </Link>
-    </article>
-  );
-}
-
 /** Kartu paket yang bisa dipilih (halaman isi saldo). */
 export function PilihPaket({ p, terpilih, onPilih }: { p: Package; terpilih: boolean; onPilih: () => void }) {
   return (
@@ -143,75 +124,6 @@ export function PilihPaket({ p, terpilih, onPilih }: { p: Package; terpilih: boo
       <IsiPaket p={p} />
     </button>
   );
-}
-
-/* ---------- contoh kode ---------- */
-
-type Token = [string, string?];
-
-export function contohKode(baseUrl: string, model: string, kunci = 'KUNCI_API_ANDA'): Record<string, Token[]> {
-  return {
-    Python: [
-      ['from', 'k1'],
-      [' openai '],
-      ['import', 'k1'],
-      [' OpenAI\n\nklien = OpenAI(\n    base_url='],
-      [`"${baseUrl}"`, 'k2'],
-      [',\n    api_key='],
-      [`"${kunci}"`, 'k2'],
-      [',\n)\njawab = klien.chat.completions.create(\n    model='],
-      [`"${model}"`, 'k2'],
-      [',\n    messages=[{'],
-      ['"role"', 'k2'],
-      [': '],
-      ['"user"', 'k2'],
-      [', '],
-      ['"content"', 'k2'],
-      [': '],
-      ['"Halo!"', 'k2'],
-      ['}],\n)\n'],
-      ['print', 'k1'],
-      ['(jawab.choices[0].message.content)'],
-    ],
-    JavaScript: [
-      ['import', 'k1'],
-      [' OpenAI '],
-      ['from', 'k1'],
-      [' '],
-      ["'openai'", 'k2'],
-      [';\n\n'],
-      ['const', 'k1'],
-      [' klien = '],
-      ['new', 'k1'],
-      [' OpenAI({\n  baseURL: '],
-      [`'${baseUrl}'`, 'k2'],
-      [',\n  apiKey: '],
-      [`'${kunci}'`, 'k2'],
-      [',\n});\n'],
-      ['const', 'k1'],
-      [' jawab = '],
-      ['await', 'k1'],
-      [' klien.chat.completions.create({\n  model: '],
-      [`'${model}'`, 'k2'],
-      [",\n  messages: [{ role: 'user', content: 'Halo!' }],\n});\nconsole.log(jawab.choices[0].message.content);"],
-    ],
-    cURL: [
-      ['curl', 'k1'],
-      [` ${baseUrl}/chat/completions \\\n  -H `],
-      [`"Authorization: Bearer ${kunci}"`, 'k2'],
-      [' \\\n  -H '],
-      ['"Content-Type: application/json"', 'k2'],
-      [' \\\n  -d '],
-      [`'{"model": "${model}", "messages": [{"role": "user", "content": "Halo!"}]}'`, 'k2'],
-    ],
-  };
-}
-
-/** Model teks pertama yang bisa dipakai semua pelanggan (untuk contoh kode). */
-export function modelContoh(models: Model[] | null | undefined): string {
-  const daftar = models || [];
-  const teks = daftar.filter((m) => (m.kind || 'text') === 'text');
-  return (teks.find((m) => !m.requires_purchase) || teks[0] || daftar[0] || { id: 'nama-model' }).id;
 }
 
 export function TombolSalin({ teks, label, kelas = 'tombol' }: { teks: string; label?: string; kelas?: string }) {
@@ -242,106 +154,7 @@ export function TombolSalin({ teks, label, kelas = 'tombol' }: { teks: string; l
   );
 }
 
-export function BlokKode({ contoh, judul }: { contoh: Record<string, Token[]>; judul?: string }) {
-  const nama = Object.keys(contoh);
-  const [aktif, setAktif] = useState(nama[0]);
-  return (
-    <div className="kode">
-      <div className="kode-kepala">
-        {judul ? <span className="kode-judul">{judul}</span> : null}
-        <div role="tablist" style={{ display: 'flex', gap: 2 }}>
-          {nama.map((n) => (
-            <button
-              key={n}
-              type="button"
-              role="tab"
-              className="kode-tab"
-              aria-selected={n === aktif}
-              onClick={() => setAktif(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-        <TombolSalin teks={contoh[aktif].map((x) => x[0]).join('')} kelas="kode-salin" />
-      </div>
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: blok kode bisa digulir dengan papan ketik */}
-      <pre tabIndex={0}>
-        <code>
-          {contoh[aktif].map(([teks, kelas], i) =>
-            kelas ? (
-              // biome-ignore lint/suspicious/noArrayIndexKey: token statis
-              <span key={i} className={kelas}>
-                {teks}
-              </span>
-            ) : (
-              teks
-            ),
-          )}
-        </code>
-      </pre>
-    </div>
-  );
-}
-
-/* ---------- grafik ---------- */
-
-export function GrafikBatang({ perHari, label }: { perHari: { date?: string; tokens?: number }[]; label: string }) {
-  const data = perHari.map((d) => ({ date: d.date || '', tokens: Number(d.tokens) || 0 }));
-  const maks = Math.max(1, ...data.map((d) => d.tokens));
-  const kosong = data.every((d) => d.tokens === 0);
-  return (
-    <figure style={{ margin: 0, position: 'relative' }}>
-      {kosong ? <div className="grafik-kosong">{t('pemakaian.kosong')}</div> : null}
-      <div className="grafik" role="img" aria-label={label}>
-        {data.map((d) => (
-          <div
-            key={d.date}
-            className="grafik-batang"
-            title={`${tanggalPendek(d.date)}: ${angka(d.tokens)} token`}
-            data-kosong={d.tokens === 0}
-          >
-            <span style={{ height: `${Math.max(2, Math.round((d.tokens / maks) * 100))}%` }} />
-          </div>
-        ))}
-      </div>
-      {data.length ? (
-        <figcaption className="grafik-sumbu">
-          <span>{tanggalPendek(data[0].date)}</span>
-          <span>{tanggalPendek(data[data.length - 1].date)}</span>
-        </figcaption>
-      ) : null}
-    </figure>
-  );
-}
-
 /* ---------- dasbor ---------- */
-
-export function BarisPesanan({ o }: { o: Order }) {
-  const tujuan = `/dasbor/tagihan/${o.id}`;
-  return (
-    <li>
-      <div className="daftar-utama">
-        <Link className="daftar-tautan" href={tujuan}>
-          <strong>{t('riwayat.pesanan', { id: o.id })}</strong>
-        </Link>
-        <span>
-          {tanggalJam(o.created_at)}
-          {o.display_value ? ` · ${o.display_value}` : ''}
-        </span>
-      </div>
-      <div className="daftar-kanan">
-        <strong>{rupiah(o.total)}</strong>
-        <LencanaStatus status={o.status} />
-      </div>
-      {o.status === 'pending' ? (
-        <Link className="tombol tombol-kecil tombol-utama" href={tujuan}>
-          {t('riwayat.lanjut_bayar')}
-        </Link>
-      ) : null}
-    </li>
-  );
-}
 
 export function JudulDasbor({ judul, sub, children }: { judul: string; sub?: string | null; children?: ReactNode }) {
   return (
@@ -366,39 +179,6 @@ export function BannerVerifikasi() {
         {t('dasbor.verifikasi_tombol')}
       </Link>
     </div>
-  );
-}
-
-const MENU: [string, string, NamaIkon][] = [
-  ['/dasbor', 'ringkasan', 'rumah'],
-  ['/dasbor/isi-saldo', 'isi_saldo', 'isi'],
-  ['/dasbor/riwayat', 'riwayat', 'riwayat'],
-  ['/dasbor/kunci', 'kunci', 'kunci'],
-  ['/dasbor/pemakaian', 'pemakaian', 'grafik'],
-  ['/dasbor/chat', 'chat', 'chat'],
-  ['/dasbor/akun', 'akun', 'pengguna'],
-];
-
-export function MenuDasbor() {
-  const jalur = usePathname();
-  const ref = useRef<HTMLElement>(null);
-  // Di HP menu bergulir mendatar: geser supaya item aktif terlihat.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: dipicu pindah halaman
-  useEffect(() => {
-    const sisi = ref.current;
-    const a = sisi?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (sisi && a && sisi.scrollWidth > sisi.clientWidth)
-      sisi.scrollLeft = a.offsetLeft - (sisi.clientWidth - a.offsetWidth) / 2;
-  }, [jalur]);
-  return (
-    <nav className="dasbor-sisi" aria-label="Dasbor" ref={ref}>
-      {MENU.map(([j, k, i]) => (
-        <Link key={j} href={j} aria-current={jalur === j ? 'page' : undefined}>
-          <Ikon nama={i} />
-          {t(`dasbor.menu.${k}`)}
-        </Link>
-      ))}
-    </nav>
   );
 }
 

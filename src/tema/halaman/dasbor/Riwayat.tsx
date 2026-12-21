@@ -1,12 +1,15 @@
 'use client';
-// Riwayat pesanan dengan "Muat lagi" (paginasi before=id). MILIK ANDA.
+// Riwayat pesanan (tabel) dengan "Muat lagi" (paginasi before=id). MILIK ANDA.
 import type { Order } from '@bangunweb/toko';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { pesanGalat } from '@/inti/galat';
+import { usePaket } from '@/inti/hooks';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
-import { BarisPesanan, JudulDasbor, Kosong, KotakGalat, Memuat } from '../../Komponen';
+import { TabelPesanan } from '../../Etalase';
+import { Ikon } from '../../ikon';
+import { JudulDasbor, KotakGalat, Memuat } from '../../Komponen';
 import { useToast } from '../../Toast';
 import { Tombol } from '../../Tombol';
 
@@ -15,62 +18,75 @@ const BATAS = 20;
 export default function Riwayat() {
   const { toko } = useSesi();
   const { toast } = useToast();
+  const paket = usePaket().data;
   const [daftar, setDaftar] = useState<Order[] | null>(null);
   const [lagi, setLagi] = useState(false);
   const [galat, setGalat] = useState<unknown>(null);
   const [sibuk, setSibuk] = useState(false);
 
-  const muat = useCallback(
-    async (sebelum?: number) => {
-      setSibuk(true);
-      try {
-        const r = await toko.orders.list({ limit: BATAS, before: sebelum });
-        setDaftar((d) => (sebelum && d ? [...d, ...r.orders] : r.orders));
-        setLagi(r.hasMore);
-        setGalat(null);
-      } catch (e) {
-        if (sebelum) toast(pesanGalat(e), 'galat');
-        else setGalat(e);
-      } finally {
-        setSibuk(false);
-      }
-    },
-    [toko, toast],
-  );
-  useEffect(() => {
-    void muat();
-  }, [muat]);
+  async function muat(lanjut: boolean) {
+    if (lanjut) setSibuk(true);
+    else setGalat(null);
+    try {
+      const terakhir = lanjut && daftar?.length ? daftar[daftar.length - 1].id : undefined;
+      const r = await toko.orders.list({ limit: BATAS, before: terakhir });
+      setDaftar((d) => (lanjut ? [...(d || []), ...r.orders] : r.orders));
+      setLagi(r.hasMore);
+    } catch (e) {
+      if (lanjut) toast(pesanGalat(e), 'galat');
+      else setGalat(e);
+    } finally {
+      setSibuk(false);
+    }
+  }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: muat sekali saat halaman dibuka
+  useEffect(() => {
+    void muat(false);
+  }, [toko]);
+
+  const namaPaket = Object.fromEntries((paket?.packages || []).map((p) => [p.slug, p.name]));
+  const kepala = <JudulDasbor judul={t('riwayat.judul')} sub={t('riwayat.sub')} />;
+  if (galat)
+    return (
+      <>
+        {kepala}
+        <KotakGalat galat={galat} ulang={() => muat(false)} />
+      </>
+    );
+  if (!daftar)
+    return (
+      <>
+        {kepala}
+        <Memuat baris={5} />
+      </>
+    );
+  if (!daftar.length)
+    return (
+      <>
+        {kepala}
+        <div className="kartu kosong">
+          <Ikon nama="riwayat" />
+          <strong>{t('riwayat.kosong')}</strong>
+          <Link className="tombol tombol-utama" href="/dasbor/isi-saldo">
+            {t('dasbor.isi_saldo')}
+          </Link>
+        </div>
+      </>
+    );
   return (
     <>
-      <JudulDasbor judul={t('riwayat.judul')} sub={t('riwayat.sub')} />
-      {galat ? <KotakGalat galat={galat} ulang={() => muat()} /> : null}
-      {!daftar && !galat ? <Memuat baris={5} /> : null}
-      {daftar && daftar.length === 0 ? (
-        <div className="kartu">
-          <Kosong ikon="riwayat" judul={t('riwayat.kosong')}>
-            <Link className="tombol tombol-utama" href="/dasbor/isi-saldo">
-              {t('dasbor.isi_saldo')}
-            </Link>
-          </Kosong>
-        </div>
-      ) : null}
-      {daftar?.length ? (
-        <section className="kartu">
-          <ul className="daftar">
-            {daftar.map((o) => (
-              <BarisPesanan key={o.id} o={o} />
-            ))}
-          </ul>
-          {lagi ? (
-            <div className="kartu-kaki" style={{ textAlign: 'center' }}>
-              <Tombol sibuk={sibuk} onClick={() => muat(daftar[daftar.length - 1].id)}>
-                {t('umum.muat_lagi')}
-              </Tombol>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
+      {kepala}
+      <section className="kartu">
+        <TabelPesanan orders={daftar} namaPaket={namaPaket} />
+        {lagi ? (
+          <div className="kartu-kaki" style={{ textAlign: 'center' }}>
+            <Tombol sibuk={sibuk} onClick={() => muat(true)}>
+              {t('umum.muat_lagi')}
+            </Tombol>
+          </div>
+        ) : null}
+      </section>
     </>
   );
 }

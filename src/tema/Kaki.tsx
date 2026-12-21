@@ -1,45 +1,49 @@
 'use client';
-// Kaki situs: tentang toko, tautan, kontak, hak cipta (tanpa nama platform: white-label). MILIK ANDA.
+// Kaki situs: tentang toko, Produk, Developer, Bantuan (kontak + legal), hak cipta (tanpa nama platform: white-label).
+// MILIK ANDA.
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { tautanBot, urlAman } from '@/inti/alamat';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { Logo } from './Logo';
 
-/** Halaman formulir tanpa kaki agar fokus. */
-const TANPA_KAKI = ['/masuk', '/daftar', '/lupa-sandi', '/atur-sandi', '/verifikasi'];
+function Tautan({ href, k }: { href: string; k: string }) {
+  return (
+    <li>
+      <Link href={href}>{t(k)}</Link>
+    </li>
+  );
+}
 
 export function Kaki() {
   const { store } = useSesi();
-  const jalur = usePathname();
   const c = store?.contact || {};
   const wa = urlAman(c.whatsapp_url);
   const tg = urlAman(c.telegram_url);
   const bot = tautanBot(c.telegram_bot);
-  if (TANPA_KAKI.includes(jalur)) return null;
+  const tahun = new Date().getFullYear();
   return (
     <footer className="kaki">
       <div className="wadah">
         <div>
           <Logo store={store} />
-          {store?.tagline ? <p className="kaki-tentang">{store.tagline}</p> : null}
+          <p className="kaki-tentang">{store?.tagline || t('kaki.tentang_cadangan')}</p>
         </div>
         <div>
           <h3>{t('kaki.produk')}</h3>
           <ul>
-            <li>
-              <Link href="/harga">{t('nav.harga')}</Link>
-            </li>
-            <li>
-              <Link href="/model">{t('nav.model')}</Link>
-            </li>
-            <li>
-              <Link href="/daftar">{t('nav.daftar')}</Link>
-            </li>
-            <li>
-              <Link href="/dasbor">{t('nav.dasbor')}</Link>
-            </li>
+            <Tautan href="/model" k="nav.model" />
+            <Tautan href="/harga" k="nav.harga" />
+            <Tautan href="/#kalkulator" k="nav.kalkulator" />
+            <Tautan href="/dasbor" k="nav.dasbor" />
+          </ul>
+        </div>
+        <div>
+          <h3>{t('kaki.developer')}</h3>
+          <ul>
+            <Tautan href="/panduan" k="kaki.panduan" />
+            <Tautan href="/panduan#kode" k="kaki.contoh_kode" />
+            <Tautan href="/dasbor/kunci" k="dasbor.menu.kunci" />
           </ul>
         </div>
         <div>
@@ -67,24 +71,21 @@ export function Kaki() {
             {bot ? (
               <li>
                 <a href={bot} target="_blank" rel="noopener">
-                  {t('kaki.bot')}
+                  {`${t('kaki.bot')} @${c.telegram_bot}`}
                 </a>
               </li>
             ) : null}
-            <li>
-              <Link href="/syarat">{t('legal.syarat_judul')}</Link>
-            </li>
-            <li>
-              <Link href="/privasi">{t('legal.privasi_judul')}</Link>
-            </li>
+            <Tautan href="/syarat" k="legal.syarat_judul" />
+            <Tautan href="/privasi" k="legal.privasi_judul" />
           </ul>
         </div>
       </div>
       <div className="kaki-bawah">
         <div className="wadah">
-          {store?.name
-            ? t('kaki.hak_cipta', { tahun: new Date().getFullYear(), toko: store.name })
-            : t('kaki.hak_cipta_tanpa_nama', { tahun: new Date().getFullYear() })}
+          <span>
+            {store?.name ? t('kaki.hak_cipta', { tahun, toko: store.name }) : t('kaki.hak_cipta_tanpa_nama', { tahun })}
+          </span>
+          <span>{t('kaki.merek_logo')}</span>
         </div>
       </div>
     </footer>

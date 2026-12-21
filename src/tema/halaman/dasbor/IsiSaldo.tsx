@@ -45,8 +45,13 @@ export default function IsiSaldo() {
     const p = new URLSearchParams(window.location.search);
     const dariUrl = p.get('paket');
     if (dariUrl && data.packages.some((x) => x.slug === dariUrl)) setSlug(dariUrl);
-    else if (p.get('bebas') && data.custom_amount) setModeBebas(true);
-    else setSlug((data.packages.find((x) => x.badge) || data.packages[0])?.slug ?? null);
+    else if (p.get('bebas') && data.custom_amount) {
+      setModeBebas(true);
+      // ?bebas=1&nominal=25000 (dari tabel paket di beranda/harga) → isian langsung terisi.
+      const n = Number(p.get('nominal'));
+      if (Number.isFinite(n) && n > 0) setNominal(String(Math.round(n)));
+      requestAnimationFrame(() => document.getElementById('nominal-bebas')?.focus());
+    } else setSlug((data.packages.find((x) => x.badge) || data.packages[0])?.slug ?? null);
   }, [data]);
 
   const kepala = <JudulDasbor judul={t('isi_saldo.judul')} sub={t('isi_saldo.sub')} />;
@@ -159,6 +164,7 @@ export default function IsiSaldo() {
             <section className="kartu kartu-isi" style={{ display: 'grid', gap: 14 }}>
               <h2 style={{ fontSize: 16 }}>{t('isi_saldo.bebas')}</h2>
               <Isian
+                id="nominal-bebas"
                 label={t('isi_saldo.bebas_isian')}
                 type="number"
                 inputMode="numeric"
