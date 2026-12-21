@@ -1,17 +1,42 @@
 'use client';
-// Daftar model AI: filter jenis + cari, harga per 1 juta token. MILIK ANDA.
-// Daftar panjang dipotong BATAS baris (tombol "Tampilkan semua"); kolom Konteks hanya tampil bila sebagian besar model punya datanya.
+// Daftar model AI: filter jenis + cari. MILIK ANDA.
+// Teks/gambar: harga per 1 juta token (kolom Input/Output). Musik, suara, video: harga per satuan
+// (`price` + `unit_label`, mis. "per video") dalam satu sel lebar.
+// Daftar panjang dipotong BATAS baris (tombol "Tampilkan semua"); kolom Konteks hanya tampil bila sebagian besar model yang tampil punya datanya.
 import type { Model as TModel } from '@bangunweb/toko';
 import { useMemo, useState } from 'react';
 import { angka, ringkas, rupiah } from '@/inti/format';
 import { useModel } from '@/inti/hooks';
+import { kelompokModel, modelMedia, URUTAN_JENIS } from '@/inti/model';
 import { t } from '@/inti/teks';
 import { Ikon } from '../ikon';
 import { KotakGalat, Memuat } from '../Komponen';
 
-const JENIS = ['text', 'image', 'audio', 'video', 'embedding'] as const;
 const BATAS = 30;
 const harga = (n?: number | null) => (n === null || n === undefined ? '-' : rupiah(n));
+
+function SelHarga({ m }: { m: TModel }) {
+  if (modelMedia(m)) {
+    return (
+      <td className="kanan" colSpan={2} data-label={t('model.kol_harga')}>
+        <span>
+          {rupiah(m.price)}
+          {m.unit_label ? <span className="redup kecil"> {m.unit_label}</span> : null}
+        </span>
+      </td>
+    );
+  }
+  return (
+    <>
+      <td className="kanan" data-label={t('model.kol_masuk')}>
+        {harga(m.input_per_million)}
+      </td>
+      <td className="kanan" data-label={t('model.kol_keluar')}>
+        {harga(m.output_per_million)}
+      </td>
+    </>
+  );
+}
 
 export default function Model({ awal }: { awal: TModel[] | null }) {
   const { data, galat, memuat, muatUlang } = useModel(undefined, awal);
@@ -19,13 +44,15 @@ export default function Model({ awal }: { awal: TModel[] | null }) {
   const [cari, setCari] = useState('');
   const [semua, setSemua] = useState(false);
   const models = data ?? [];
-  const ada = useMemo(() => JENIS.filter((k) => models.some((m) => (m.kind || 'text') === k)), [models]);
+  const ada = useMemo(() => URUTAN_JENIS.filter((k) => models.some((m) => kelompokModel(m) === k)), [models]);
   const tampil = models.filter(
     (m) =>
-      (jenis === 'semua' || (m.kind || 'text') === jenis) &&
+      (jenis === 'semua' || kelompokModel(m) === jenis) &&
       (!cari || `${m.name} ${m.id} ${m.family || ''}`.toLowerCase().includes(cari.toLowerCase())),
   );
-  const adaKonteks = models.filter((m) => m.context).length * 2 >= models.length;
+  const adaMedia = models.some(modelMedia);
+  const semuaMedia = tampil.length > 0 && tampil.every(modelMedia);
+  const adaKonteks = tampil.length > 0 && tampil.filter((m) => m.context).length * 2 >= tampil.length;
   const potong = !semua && !cari && tampil.length > BATAS;
   const baris = potong ? tampil.slice(0, BATAS) : tampil;
 
@@ -34,7 +61,7 @@ export default function Model({ awal }: { awal: TModel[] | null }) {
       <section className="judul-halaman">
         <div className="wadah">
           <h1>{t('model.judul')}</h1>
-          <p>{t('model.sub')}</p>
+          <p>{adaMedia ? t('model.sub_media') : t('model.sub')}</p>
         </div>
       </section>
       <div className="wadah">
@@ -78,12 +105,20 @@ export default function Model({ awal }: { awal: TModel[] | null }) {
                   <tr>
                     <th scope="col">{t('model.kol_model')}</th>
                     <th scope="col">{t('model.kol_jenis')}</th>
-                    <th scope="col" className="kanan">
-                      {t('model.kol_masuk')}
-                    </th>
-                    <th scope="col" className="kanan">
-                      {t('model.kol_keluar')}
-                    </th>
+                    {semuaMedia ? (
+                      <th scope="col" className="kanan" colSpan={2}>
+                        {t('model.kol_harga')}
+                      </th>
+                    ) : (
+                      <>
+                        <th scope="col" className="kanan">
+                          {t('model.kol_masuk')}
+                        </th>
+                        <th scope="col" className="kanan">
+                          {t('model.kol_keluar')}
+                        </th>
+                      </>
+                    )}
                     {adaKonteks ? (
                       <th scope="col" className="kanan">
                         {t('model.kol_konteks')}
@@ -102,14 +137,10 @@ export default function Model({ awal }: { awal: TModel[] | null }) {
                           </span>
                         ) : null}
                         <span className="tabel-model-id">{m.id}</span>
+                        {modelMedia(m) && m.endpoint ? <span className="tabel-model-id">{m.endpoint}</span> : null}
                       </td>
-                      <td data-label={t('model.kol_jenis')}>{t(`model.jenis.${m.kind || 'text'}`)}</td>
-                      <td className="kanan" data-label={t('model.kol_masuk')}>
-                        {harga(m.input_per_million)}
-                      </td>
-                      <td className="kanan" data-label={t('model.kol_keluar')}>
-                        {harga(m.output_per_million)}
-                      </td>
+                      <td data-label={t('model.kol_jenis')}>{t(`model.jenis.${kelompokModel(m)}`)}</td>
+                      <SelHarga m={m} />
                       {adaKonteks ? (
                         <td className="kanan" data-label={t('model.kol_konteks')}>
                           {m.context ? ringkas(m.context) : '-'}

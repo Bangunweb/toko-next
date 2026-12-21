@@ -139,12 +139,23 @@ export const TEKS = {
   model: {
     judul: 'Model AI',
     sub: 'Harga per 1 juta token, sudah final. Satu kunci API untuk semua model di bawah.',
+    // Dipakai bila toko menjual model musik, suara, atau video (harganya per pemakaian, bukan per token).
+    sub_media:
+      'Harga sudah final. Model teks dan gambar dihitung per 1 juta token, sedangkan musik, suara, dan video per pemakaian. Satu kunci API untuk semua model di bawah.',
     semua: 'Semua',
-    jenis: { text: 'Teks', image: 'Gambar', audio: 'Suara', video: 'Video', embedding: 'Embedding' },
+    jenis: {
+      text: 'Teks',
+      image: 'Gambar',
+      music: 'Musik',
+      audio: 'Suara',
+      video: 'Video',
+      embedding: 'Embedding',
+    },
     kol_model: 'Model',
     kol_jenis: 'Jenis',
     kol_masuk: 'Input / 1 jt',
     kol_keluar: 'Output / 1 jt',
+    kol_harga: 'Harga',
     kol_konteks: 'Konteks',
     khusus_pembeli: 'Khusus pembeli',
     cari: 'Cari model',
