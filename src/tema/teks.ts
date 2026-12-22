@@ -42,6 +42,8 @@ export const TEKS = {
     panduan: 'Panduan',
     kalkulator: 'Kalkulator',
     faq: 'FAQ',
+    // v1.2: tampil bila Layanan (VPS, domain, hosting, AI Studio) dinyalakan di panel mitra
+    layanan: 'Layanan',
   },
   kaki: {
     produk: 'Produk',

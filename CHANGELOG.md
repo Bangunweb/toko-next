@@ -1,5 +1,12 @@
 # toko-next
 
+## 1.2.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @bangunweb/toko@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes

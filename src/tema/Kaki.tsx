@@ -20,6 +20,7 @@ export function Kaki() {
   const c = store?.contact || {};
   const wa = urlAman(c.whatsapp_url);
   const tg = urlAman(c.telegram_url);
+  const layanan = urlAman(store?.services_url);
   const bot = tautanBot(c.telegram_bot);
   const tahun = new Date().getFullYear();
   return (
@@ -35,6 +36,11 @@ export function Kaki() {
             <Tautan href="/model" k="nav.model" />
             <Tautan href="/harga" k="nav.harga" />
             <Tautan href="/#kalkulator" k="nav.kalkulator" />
+            {layanan ? (
+              <li>
+                <a href={layanan}>{t('nav.layanan')}</a>
+              </li>
+            ) : null}
             <Tautan href="/dasbor" k="nav.dasbor" />
           </ul>
         </div>

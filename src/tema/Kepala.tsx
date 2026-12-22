@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { urlAman } from '@/inti/alamat';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { Ikon, type NamaIkon } from './ikon';
@@ -18,6 +19,8 @@ export const NAV_PUBLIK: [string, string, NamaIkon][] = [
 
 export function Kepala() {
   const { store, sesi } = useSesi();
+  // Layanan (VPS, domain, hosting, AI Studio) ada di alamat toko; null bila tidak dijual.
+  const layanan = urlAman(store?.services_url);
   const jalur = usePathname();
   const [buka, setBuka] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tutup menu tiap pindah halaman
@@ -35,6 +38,7 @@ export function Kepala() {
               {t(k)}
             </Link>
           ))}
+          {layanan ? <a href={layanan}>{t('nav.layanan')}</a> : null}
         </nav>
         <div className="kepala-aksi">
           {sesi ? (
@@ -71,6 +75,12 @@ export function Kepala() {
             {t(k)}
           </Link>
         ))}
+        {layanan ? (
+          <a href={layanan}>
+            <Ikon nama="lapis" />
+            {t('nav.layanan')}
+          </a>
+        ) : null}
         {sesi ? (
           <Link className="tombol tombol-utama" href="/dasbor">
             {t('nav.dasbor')}
