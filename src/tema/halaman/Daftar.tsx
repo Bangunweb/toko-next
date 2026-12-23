@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { jalurAman } from '@/inti/alamat';
 import { galatIsian, kodeGalat, pesanGalat } from '@/inti/galat';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
@@ -16,6 +17,8 @@ export default function Daftar() {
   const router = useRouter();
   const [ref, setRef] = useState('');
   const [dari, setDari] = useState('');
+  // ?ke= dari halaman Masuk (mis. paket yang sudah dipilih) diteruskan sampai verifikasi selesai.
+  const [ke, setKe] = useState('');
   const [galat, setGalat] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
   const [sibuk, setSibuk] = useState(false);
@@ -29,11 +32,12 @@ export default function Daftar() {
     if (p.get('dari')) sessionStorage.setItem('toko-dari', d);
     setRef(r);
     setDari(d);
+    if (p.has('ke')) setKe(jalurAman(p.get('ke'), ''));
   }, []);
 
   useEffect(() => {
-    if (siap && sesi && !sibuk) router.replace('/dasbor');
-  }, [siap, sesi, sibuk, router]);
+    if (siap && sesi && !sibuk) router.replace(ke || '/dasbor');
+  }, [siap, sesi, sibuk, ke, router]);
 
   async function kirim(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,7 +69,7 @@ export default function Daftar() {
       }
       sessionStorage.removeItem('toko-ref');
       sessionStorage.removeItem('toko-dari');
-      router.replace('/verifikasi');
+      router.replace(ke ? `/verifikasi?ke=${encodeURIComponent(ke)}` : '/verifikasi');
     } catch (err) {
       setSibuk(false);
       const fi = galatIsian(err);
@@ -134,7 +138,7 @@ export default function Daftar() {
             onClick={() =>
               toko.auth
                 .loginWithGoogle({
-                  returnTo: `${window.location.origin}/masuk?ke=%2Fdasbor`,
+                  returnTo: `${window.location.origin}/masuk?ke=${encodeURIComponent(ke || '/dasbor')}`,
                   // Dipakai hanya bila Google membuat akun baru (undangan/kampanye tetap tercatat).
                   referral: ref || undefined,
                   source: dari || undefined,
@@ -148,7 +152,8 @@ export default function Daftar() {
         </>
       ) : null}
       <p className="auth-kaki">
-        {t('daftar.sudah_punya')} <Link href="/masuk">{t('daftar.masuk')}</Link>
+        {t('daftar.sudah_punya')}{' '}
+        <Link href={ke ? `/masuk?ke=${encodeURIComponent(ke)}` : '/masuk'}>{t('daftar.masuk')}</Link>
       </p>
     </KartuAuth>
   );

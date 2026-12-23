@@ -31,6 +31,21 @@ export function jalurAman(ke: string | null | undefined, cadangan = '/dasbor'): 
   }
 }
 
+/** NEXT_PUBLIC_SITE_URL → origin; 'tokoanda.com' tanpa https:// diterima, isian rusak → undefined. */
+export function alamatSitus(...calon: (string | null | undefined)[]): string | undefined {
+  for (const c of calon) {
+    const s = c?.trim();
+    if (!s) continue;
+    try {
+      const u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+      return u.origin + u.pathname.replace(/\/+$/, '');
+    } catch {
+      // coba calon berikutnya
+    }
+  }
+  return undefined;
+}
+
 export function urlAman(u: string | null | undefined): string | null {
   if (!u) return null;
   try {

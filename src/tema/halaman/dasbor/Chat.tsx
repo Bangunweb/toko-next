@@ -40,6 +40,8 @@ export default function Chat() {
   const [arus, setArus] = useState<string | null>(null);
   const [galatKirim, setGalatKirim] = useState('');
   const henti = useRef<AbortController | null>(null);
+  /** Percakapan dihapus selagi jawaban mengalir: jangan disimpan lagi. */
+  const dihapus = useRef(false);
   const kunci = useRef<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
@@ -94,6 +96,7 @@ export default function Chat() {
     setArus('');
     const ac = new AbortController();
     henti.current = ac;
+    dihapus.current = false;
     let jawab = '';
     const sekali = async () => {
       if (!kunci.current) kunci.current = await siapkanKunciChat(toko, p.id, t('chat.nama_kunci'));
@@ -130,6 +133,7 @@ export default function Chat() {
       }
     } finally {
       henti.current = null;
+      if (dihapus.current) akhir = [];
       setLog(akhir);
       simpanLog(toko, p.id, akhir);
       setArus(null);
@@ -182,6 +186,7 @@ export default function Chat() {
             type="button"
             className="tombol tombol-hantu tombol-kecil"
             onClick={() => {
+              dihapus.current = true;
               henti.current?.abort();
               setLog([]);
               simpanLog(toko, p.id, []);

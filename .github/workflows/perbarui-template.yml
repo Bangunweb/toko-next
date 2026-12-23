@@ -79,6 +79,9 @@ jobs:
               if (v && milik.dependencies) { milik.dependencies["@bangunweb/toko"] = v; }
               fs.writeFileSync(process.argv[1], JSON.stringify(milik, null, 2) + "\n");
             ' package.json "$kerja/package.json"
+            # Lockfile ikut diperbarui supaya `npm ci` / pemasangan beku tidak gagal.
+            if [ -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts --no-audit --no-fund || echo "package-lock.json perlu diperbarui manual"; fi
+            if [ -f pnpm-lock.yaml ]; then npx --yes pnpm@9 install --lockfile-only --ignore-scripts || echo "pnpm-lock.yaml perlu diperbarui manual"; fi
           fi
 
           if git diff --quiet && [ -z "$(git status --porcelain)" ]; then

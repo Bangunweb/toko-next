@@ -437,6 +437,8 @@ function Gpu({ katalog, awal, perluMasuk }: Alat) {
     .filter((x) => (x.min_vram_gb || 0) <= (c?.vram_gb || 0))
     .sort((a, b) => (a.min_vram_gb || 0) - (b.min_vram_gb || 0));
   const jamKartu = c ? semuaJam.filter((j) => c.prices[j]) : [];
+  // Templat dari kartu lain bisa tidak cocok (VRAM) dengan kartu ini.
+  const templatPakai = cocok.some((x) => x.template === templat) ? templat : cocok[0]?.template;
   const nama = (x: (typeof cards)[number]) => (x.count > 1 ? `${x.count}x ${x.name}` : x.name);
   return (
     <>
@@ -483,7 +485,7 @@ function Gpu({ katalog, awal, perluMasuk }: Alat) {
             type: 'gpu',
             gpu: c.gpu,
             count: c.count,
-            template: templat || cocok[0]?.template,
+            template: templatPakai,
             ssh_key: ssh.trim() || undefined,
           })}
           isian={['template', 'ssh_key']}
@@ -496,7 +498,7 @@ function Gpu({ katalog, awal, perluMasuk }: Alat) {
                 <select
                   id="ly-templat"
                   className="input"
-                  value={templat || cocok[0]?.template}
+                  value={templatPakai}
                   onChange={(e) => setTemplat(e.target.value)}
                 >
                   {cocok.map((x) => (

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { jalurAman } from '@/inti/alamat';
 import { galatIsian, kodeGalat, pesanGalat } from '@/inti/galat';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
@@ -20,6 +21,9 @@ export default function Verifikasi() {
   const [jeda, setJeda] = useState(0);
   const mengirim = useRef(false);
   const kodeUrl = useRef('');
+  // Tujuan sesudah terverifikasi (?ke=, mis. paket yang dipilih sebelum mendaftar).
+  const ke = useRef('/dasbor');
+  const [tujuan, setTujuan] = useState('/dasbor');
   // Kode terakhir yang ditolak server + pesannya: kode yang sama tidak dikirim lagi (tidak menghabiskan percobaan).
   const ditolak = useRef<{ kode: string; pesan: string } | null>(null);
 
@@ -33,11 +37,11 @@ export default function Verifikasi() {
       setPesan(null);
       try {
         await toko.auth.verifyEmail(k);
-        router.replace('/dasbor');
+        router.replace(ke.current);
       } catch (err) {
         mengirim.current = false;
         setSibuk(false);
-        if (kodeGalat(err) === 'already_verified') return router.replace('/dasbor');
+        if (kodeGalat(err) === 'already_verified') return router.replace(ke.current);
         const fi = galatIsian(err);
         if (fi.code) {
           ditolak.current = { kode: k, pesan: fi.code };
@@ -49,7 +53,10 @@ export default function Verifikasi() {
   );
 
   useEffect(() => {
-    const k = (new URLSearchParams(window.location.search).get('code') || '').replace(/\D/g, '').slice(0, 6);
+    const p = new URLSearchParams(window.location.search);
+    ke.current = jalurAman(p.get('ke'), '/dasbor');
+    setTujuan(ke.current);
+    const k = (p.get('code') || '').replace(/\D/g, '').slice(0, 6);
     kodeUrl.current = k;
     setKode(k);
   }, []);
@@ -57,8 +64,10 @@ export default function Verifikasi() {
   useEffect(() => {
     if (!siap) return;
     if (!sesi) {
-      const ke = `/verifikasi${kodeUrl.current ? `?code=${kodeUrl.current}` : ''}`;
-      router.replace(`/masuk?ke=${encodeURIComponent(ke)}`);
+      const q = new URLSearchParams();
+      if (kodeUrl.current) q.set('code', kodeUrl.current);
+      if (ke.current !== '/dasbor') q.set('ke', ke.current);
+      router.replace(`/masuk?ke=${encodeURIComponent(`/verifikasi${q.size ? `?${q}` : ''}`)}`);
       return;
     }
     if (kodeUrl.current.length === 6 && !sesi.customer.email_verified) {
@@ -79,7 +88,7 @@ export default function Verifikasi() {
     return (
       <KartuAuth judul={t('verifikasi.judul')}>
         <Pesan jenis="sukses">{t('verifikasi.sudah')}</Pesan>
-        <Link className="tombol tombol-utama tombol-besar tombol-penuh" href="/dasbor" style={{ marginTop: 20 }}>
+        <Link className="tombol tombol-utama tombol-besar tombol-penuh" href={tujuan} style={{ marginTop: 20 }}>
           {t('nav.dasbor')}
         </Link>
       </KartuAuth>
@@ -131,7 +140,7 @@ export default function Verifikasi() {
               setPesan({ jenis: 'sukses', teks: t('verifikasi.terkirim') });
               setJeda(60);
             } catch (err) {
-              if (kodeGalat(err) === 'already_verified') return router.replace('/dasbor');
+              if (kodeGalat(err) === 'already_verified') return router.replace(ke.current);
               setPesan({ jenis: 'galat', teks: pesanGalat(err) });
               setJeda((err as { retryAfter?: number }).retryAfter || 10);
             }

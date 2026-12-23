@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
+import { alamatSitus } from '@/inti/alamat';
 
 export default function robots(): MetadataRoute.Robots {
-  const situs = process.env.NEXT_PUBLIC_SITE_URL;
+  const situs = alamatSitus(process.env.NEXT_PUBLIC_SITE_URL);
   return {
     rules: [
       {

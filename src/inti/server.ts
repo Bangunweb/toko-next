@@ -23,7 +23,14 @@ function tokoServer() {
 }
 
 const ambil = cache(async (): Promise<DataPublik> => {
-  const toko = tokoServer();
+  let toko: ReturnType<typeof tokoServer>;
+  try {
+    toko = tokoServer();
+  } catch (e) {
+    // Isian NEXT_PUBLIC_TOKO_* salah: build tetap jalan, alasannya tampak di log deploy.
+    console.error('[mitra-kit] Sambungan toko salah isi:', e instanceof Error ? e.message : e);
+    return { store: null, paket: null, models: null };
+  }
   const [s, p, m] = await Promise.allSettled([toko.store.get(), toko.store.packages(), toko.store.models()]);
   return {
     store: s.status === 'fulfilled' ? s.value : null,

@@ -61,16 +61,18 @@ export default function Tagihan() {
   const qrAkhir = data?.payment?.qris_expires_at ? new Date(data.payment.qris_expires_at).getTime() : 0;
   const akhir = data?.expires_at ? new Date(data.expires_at).getTime() : 0;
   const perluQrBaru = status === 'pending' && qrAkhir > 0 && sekarang > qrAkhir + 2000 && sekarang < akhir;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: sekali saat QR kedaluwarsa
+  // Gagal atau QR belum berganti (jam perangkat lebih cepat): dicoba lagi tiap 10 detik.
+  const cobaQr = perluQrBaru ? Math.ceil((sekarang - qrAkhir) / 10_000) : 0;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: sekali per percobaan
   useEffect(() => {
-    if (!perluQrBaru || !data) return;
+    if (!cobaQr || !data) return;
     toko.orders
       .get(data.id)
       .then((baru) => {
         if (baru.payment?.qris_png_url !== data.payment?.qris_png_url || baru.status !== 'pending') setData(baru);
       })
       .catch(() => undefined);
-  }, [perluQrBaru]);
+  }, [cobaQr]);
 
   // Baru saja lunas (pending → paid): perbarui saldo di bilah atas dasbor.
   const statusLama = useRef(status);

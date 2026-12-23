@@ -2,7 +2,7 @@
 // Isi <body> (kepala, kaki, dasbor) ada di src/tema/Kerangka.tsx.
 import type { Metadata, Viewport } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
-import { warnaMerek } from '@/inti/alamat';
+import { alamatSitus, warnaMerek } from '@/inti/alamat';
 import { logoAman } from '@/inti/katalog';
 import { dataPublik } from '@/inti/server';
 import { Kerangka } from '@/tema/Kerangka';
@@ -15,7 +15,7 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const { store } = await dataPublik();
   const nama = store?.name || 'Toko';
-  const situs = process.env.NEXT_PUBLIC_SITE_URL || store?.site_url || undefined;
+  const situs = alamatSitus(process.env.NEXT_PUBLIC_SITE_URL, store?.site_url);
   return {
     title: { default: store?.tagline ? `${nama} · ${store.tagline}` : nama, template: `%s · ${nama}` },
     description: store?.description || store?.tagline || undefined,

@@ -82,8 +82,9 @@ export function DialogPesan({
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState<Record<string, string>>({});
   const [pesan, setPesan] = useState('');
-  // Satu kunci per percobaan: klik dobel atau jaringan putus tidak membuat tagihan ganda.
-  const kunci = useRef(idBaru());
+  // Satu kunci per isi pesanan: klik dobel, jaringan putus, atau server sibuk tidak membuat tagihan ganda;
+  // pilihan yang berubah memakai kunci baru supaya tidak dijawab tagihan lama.
+  const kunci = useRef({ isi: '', id: '' });
   const { harga, kirim } = pilihan[ke];
   const baris = (a: string, b: number, kuat?: boolean) => (
     <div className="baris">
@@ -97,14 +98,19 @@ export function DialogPesan({
     setGalat({});
     setSibuk(true);
     try {
-      const o = await toko.orders.create({ ...ambil(), ...kirim, idempotencyKey: kunci.current });
+      const pesanan = { ...ambil(), ...kirim };
+      const isi = JSON.stringify(pesanan);
+      if (kunci.current.isi !== isi) kunci.current = { isi, id: idBaru() };
+      const o = await toko.orders.create({ ...pesanan, idempotencyKey: kunci.current.id });
       router.push(`/dasbor/tagihan/${o.id}`);
     } catch (e) {
       setSibuk(false);
       const g = e as { status?: number; code?: string; fields?: Record<string, string> };
-      if (g.status) kunci.current = idBaru();
+      // Ditolak pasti (4xx) → kunci baru. 408/409/429/5xx = belum tentu gagal → kunci tetap.
+      const s = g.status || 0;
+      if (s >= 400 && s < 500 && ![408, 409, 429].includes(s)) kunci.current = { isi: '', id: '' };
       if (g.code === 'email_unverified') {
-        router.push('/verifikasi');
+        router.push(`/verifikasi?ke=${encodeURIComponent(window.location.pathname + window.location.search)}`);
         return;
       }
       const f = Object.fromEntries(Object.entries(g.fields || {}).map(([k, v]) => [k.replace('registrant.', ''), v]));
