@@ -396,9 +396,11 @@ export function TabelPesanan({
         <tbody>
           {orders.map((o) => {
             const tujuan = `/dasbor/tagihan/${o.id}`;
-            const nama = o.package
-              ? t('riwayat.paket_nama', { nama: namaPaket?.[o.package] || o.package })
-              : t('riwayat.nominal_bebas');
+            const nama =
+              o.title ||
+              (o.package
+                ? t('riwayat.paket_nama', { nama: namaPaket?.[o.package] || o.package })
+                : t('riwayat.nominal_bebas'));
             return (
               <tr key={o.id}>
                 <td>

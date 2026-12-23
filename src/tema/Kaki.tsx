@@ -20,7 +20,7 @@ export function Kaki() {
   const c = store?.contact || {};
   const wa = urlAman(c.whatsapp_url);
   const tg = urlAman(c.telegram_url);
-  const layanan = urlAman(store?.services_url);
+  const layanan = store?.features?.service_orders ? '/layanan' : urlAman(store?.services_url);
   const bot = tautanBot(c.telegram_bot);
   const tahun = new Date().getFullYear();
   return (

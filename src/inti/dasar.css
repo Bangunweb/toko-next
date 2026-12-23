@@ -4786,6 +4786,149 @@ body.tata-dasbor .toast-wadah {
   }
 }
 
+/* ===== LAYANAN (v1.3) ===== */
+.layanan-tata {
+  display: grid;
+  gap: 24px;
+}
+
+.layanan-isi {
+  max-width: 640px;
+  color: var(--tinta-2);
+}
+
+.layanan-pilih {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+
+.layanan-pilih > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.layanan-pilih small,
+.layanan-lihat small {
+  color: var(--tinta-3);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.layanan-cari {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  max-width: 560px;
+}
+
+.layanan-cari .tombol {
+  height: 46px;
+}
+
+.layanan-studio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.layanan-form {
+  display: grid;
+  gap: 16px;
+}
+
+.layanan-form .rincian {
+  padding: 14px 16px;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius-kecil);
+}
+
+.layanan-form .dua {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.layanan-form .dua .penuh {
+  grid-column: 1 / -1;
+}
+
+.layanan-daftar {
+  display: grid;
+  gap: 16px;
+}
+
+.layanan-kartu {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+}
+
+.layanan-kartu-atas {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.layanan-kartu-atas h2 {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.layanan-lihat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  font-size: 14px;
+}
+
+.layanan-lihat div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.layanan-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-active {
+  color: var(--sukses);
+}
+
+.status-provisioning,
+.status-suspended {
+  color: var(--peringatan);
+}
+
+.status-failed {
+  color: var(--bahaya);
+}
+
+.dialog:has(.layanan-form) {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+@media (max-width: 480px) {
+  .layanan-form .dua {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layanan-kartu {
+    padding: 18px;
+  }
+}
+
 /* ===== GERAK DIKURANGI ===== */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -1,5 +1,16 @@
 # toko-next
 
+## 1.3.0
+
+### Minor Changes
+
+- Jual VPS, domain, hosting, GPU, dan AI Studio di website sendiri: `toko.services.*`, `orders.create({ type })`, halaman Layanan dan Layanan saya, webhook `service.active`.
+
+### Patch Changes
+
+- Updated dependencies
+  - @bangunweb/toko@1.3.0
+
 ## 1.2.0
 
 ### Patch Changes

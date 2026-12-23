@@ -34,6 +34,13 @@ const GRUP_DASBOR: [string | null, Menu[]][] = [
     ],
   ],
   [
+    'layanan',
+    [
+      ['/dasbor/layanan', 'layanan', 'lapis'],
+      ['/layanan', 'pesan_layanan', 'tambah'],
+    ],
+  ],
+  [
     'saldo',
     [
       ['/dasbor/isi-saldo', 'isi_saldo', 'dompet'],
@@ -71,7 +78,10 @@ export function useSaldoDasbor(): NilaiSaldo {
 }
 
 function GrupNav({ jalur }: { jalur: string }) {
-  return GRUP_DASBOR.map(([grup, daftar]) => (
+  const { store } = useSesi();
+  // Grup Layanan hanya bila toko menjual layanan yang bisa dipesan di sini.
+  const tampil = GRUP_DASBOR.filter(([g]) => g !== 'layanan' || store?.features?.service_orders);
+  return tampil.map(([grup, daftar]) => (
     <div key={grup || 'utama'} className="grup-nav">
       {grup ? <small>{t(`dasbor.grup.${grup}`)}</small> : null}
       {daftar.map(([j, k, i]) => (

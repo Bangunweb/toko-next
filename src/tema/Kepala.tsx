@@ -19,8 +19,11 @@ export const NAV_PUBLIK: [string, string, NamaIkon][] = [
 
 export function Kepala() {
   const { store, sesi } = useSesi();
-  // Layanan (VPS, domain, hosting, AI Studio) ada di alamat toko; null bila tidak dijual.
-  const layanan = urlAman(store?.services_url);
+  // Layanan (VPS, domain, hosting, GPU, AI Studio): halaman /layanan bila bisa dipesan lewat API, selain itu alamat toko.
+  const layanan = store?.features?.service_orders ? '/layanan' : urlAman(store?.services_url);
+  const nav: typeof NAV_PUBLIK = layanan
+    ? [...NAV_PUBLIK.slice(0, 2), [layanan, 'nav.layanan', 'lapis'], ...NAV_PUBLIK.slice(2)]
+    : NAV_PUBLIK;
   const jalur = usePathname();
   const [buka, setBuka] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tutup menu tiap pindah halaman
@@ -33,12 +36,11 @@ export function Kepala() {
       <div className="wadah">
         <Logo store={store} />
         <nav className="nav" aria-label="Utama">
-          {NAV_PUBLIK.map(([j, k]) => (
+          {nav.map(([j, k]) => (
             <Link key={j} href={j} aria-current={aktif(j)}>
               {t(k)}
             </Link>
           ))}
-          {layanan ? <a href={layanan}>{t('nav.layanan')}</a> : null}
         </nav>
         <div className="kepala-aksi">
           {sesi ? (
@@ -69,18 +71,12 @@ export function Kepala() {
       </div>
       {/* Tautan jangkar (/#kalkulator) tidak mengganti alamat halaman: tutup menu HP sesudah diklik. */}
       <div className="menu-hp" id="menu-hp" hidden={!buka}>
-        {NAV_PUBLIK.map(([j, k, i]) => (
+        {nav.map(([j, k, i]) => (
           <Link key={j} href={j} aria-current={aktif(j)} onClick={() => setBuka(false)}>
             <Ikon nama={i} />
             {t(k)}
           </Link>
         ))}
-        {layanan ? (
-          <a href={layanan}>
-            <Ikon nama="lapis" />
-            {t('nav.layanan')}
-          </a>
-        ) : null}
         {sesi ? (
           <Link className="tombol tombol-utama" href="/dasbor">
             {t('nav.dasbor')}

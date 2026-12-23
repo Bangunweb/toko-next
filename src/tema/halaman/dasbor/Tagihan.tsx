@@ -124,15 +124,20 @@ export default function Tagihan() {
       refunded: ['segar', 'tagihan.dikembalikan_judul', null, 'lingkar-gagal'],
     };
     const [ik, kJudul, kIsi, kelas] = peta[data.status] || peta.expired;
+    const ly = data.service;
     const teks =
-      data.status === 'paid'
-        ? t('tagihan.lunas_isi', {
-            nilai: data.display_value || rupiah(data.price),
-            saldo: pelanggan?.balance.display || '-',
-          })
-        : kIsi
-          ? t(kIsi)
-          : '';
+      ly && data.status === 'paid'
+        ? t(ly.action === 'new' ? 'layanan.lunas_isi' : 'layanan.lunas_perpanjang', { nama: data.title || '' })
+        : ly && data.status === 'refunded'
+          ? t('layanan.kembali_isi')
+          : data.status === 'paid'
+            ? t('tagihan.lunas_isi', {
+                nilai: data.display_value || rupiah(data.price),
+                saldo: pelanggan?.balance.display || '-',
+              })
+            : kIsi
+              ? t(kIsi)
+              : '';
     return (
       <>
         {judul}
@@ -147,7 +152,16 @@ export default function Tagihan() {
             </p>
           ) : null}
           <div className="hero-aksi" style={{ marginTop: 8, justifyContent: 'center' }}>
-            {data.status === 'paid' ? (
+            {ly ? (
+              <>
+                <Link className="tombol tombol-utama" href={data.status === 'paid' ? '/dasbor/layanan' : '/layanan'}>
+                  {t(data.status === 'paid' ? 'layanan.ke_layanan' : 'layanan.tambah')}
+                </Link>
+                <Link className="tombol" href="/dasbor">
+                  {t('tagihan.ke_dasbor')}
+                </Link>
+              </>
+            ) : data.status === 'paid' ? (
               <>
                 <Link className="tombol tombol-utama" href="/dasbor">
                   {t('tagihan.ke_dasbor')}
@@ -255,7 +269,7 @@ export default function Tagihan() {
               <h2>{t('tagihan.rincian')}</h2>
             </div>
             <div className="rincian">
-              {baris(t('tagihan.paket'), namaPaket)}
+              {data.title ? baris(t('tagihan.layanan'), data.title) : baris(t('tagihan.paket'), namaPaket)}
               {data.coupon ? baris(t('tagihan.kupon'), data.coupon) : null}
               {baris(t('isi_saldo.harga'), rupiah(data.price))}
               {baris(t('isi_saldo.biaya'), rupiah(data.fee))}

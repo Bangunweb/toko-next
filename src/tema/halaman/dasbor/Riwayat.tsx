@@ -29,7 +29,7 @@ export default function Riwayat() {
     else setGalat(null);
     try {
       const terakhir = lanjut && daftar?.length ? daftar[daftar.length - 1].id : undefined;
-      const r = await toko.orders.list({ limit: BATAS, before: terakhir });
+      const r = await toko.orders.list({ type: 'all', limit: BATAS, before: terakhir });
       setDaftar((d) => (lanjut ? [...(d || []), ...r.orders] : r.orders));
       setLagi(r.hasMore);
     } catch (e) {

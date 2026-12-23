@@ -1,6 +1,17 @@
 'use client';
 // INTI — jangan diedit. Pengambil data sederhana (tanpa pustaka): { data, galat, memuat, muatUlang, setData }.
-import type { ApiKey, Customer, Model, ModelKind, Order, PackageList, Store, Usage } from '@bangunweb/toko';
+import type {
+  ApiKey,
+  Customer,
+  Model,
+  ModelKind,
+  Order,
+  PackageList,
+  Service,
+  ServiceCatalog,
+  Store,
+  Usage,
+} from '@bangunweb/toko';
 import { type DependencyList, useCallback, useEffect, useRef, useState } from 'react';
 import { useSesi } from './sesi';
 
@@ -74,6 +85,18 @@ export function usePesanan(id: number | null) {
 export function useKunci() {
   const { toko } = useSesi();
   return useMuat<ApiKey[]>(() => toko.keys.list(), [toko]);
+}
+
+/** Katalog layanan (VPS, domain, hosting, GPU, Studio) yang dijual toko. */
+export function useLayanan() {
+  const { toko } = useSesi();
+  return useMuat<ServiceCatalog>(() => toko.services.catalog(), [toko]);
+}
+
+/** Layanan milik pelanggan. */
+export function useLayananSaya() {
+  const { toko } = useSesi();
+  return useMuat<Service[]>(() => toko.services.list(), [toko]);
 }
 
 export function usePemakaian(days: number) {

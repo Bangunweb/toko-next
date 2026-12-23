@@ -12,7 +12,10 @@ import { JudulDasbor, KotakGalat, Memuat } from '../../Komponen';
 export default function DaftarTagihan() {
   const { toko } = useSesi();
   const paket = usePaket().data;
-  const { data, galat, muatUlang } = useMuat<{ orders: Order[] }>(() => toko.orders.list({ limit: 50 }), [toko]);
+  const { data, galat, muatUlang } = useMuat<{ orders: Order[] }>(
+    () => toko.orders.list({ type: 'all', limit: 50 }),
+    [toko],
+  );
   const namaPaket = Object.fromEntries((paket?.packages || []).map((p) => [p.slug, p.name]));
   return (
     <>
