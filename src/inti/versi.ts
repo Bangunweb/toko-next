@@ -1,2 +1,2 @@
 // INTI — diisi otomatis saat rilis (scripts/sinkron-versi.mjs). Jangan diedit.
-export const VERSI = '1.3.1';
+export const VERSI = '1.4.0';
