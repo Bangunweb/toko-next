@@ -10,6 +10,7 @@ import { t } from '@/inti/teks';
 import { Isian, Pesan } from '../Isian';
 import { LogoGoogle } from '../ikon';
 import { KartuAuth } from '../Komponen';
+import { BonusDaftar } from '../Promosi';
 import { Tombol } from '../Tombol';
 
 export default function Masuk() {
@@ -81,6 +82,7 @@ export default function Masuk() {
 
   return (
     <KartuAuth judul={t('masuk.judul')} sub={t('masuk.sub', { toko: store?.name || '' })}>
+      <BonusDaftar />
       <form className="form" noValidate onSubmit={kirim}>
         <div aria-live="polite">{galat ? <Pesan jenis="galat">{galat}</Pesan> : null}</div>
         <Isian label={t('masuk.email')} name="email" type="email" autoComplete="email" galat={fields.email} autoFocus />

@@ -7,6 +7,7 @@ import { buatPesanan } from '@/inti/bayar';
 import { rupiah } from '@/inti/format';
 import { kodeGalat, pesanGalat } from '@/inti/galat';
 import { usePaket } from '@/inti/hooks';
+import { Konfigurasi } from '@/inti/konfigurasi';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { Isian, Pesan } from '../../Isian';
@@ -87,6 +88,21 @@ export default function IsiSaldo() {
       })
     : '';
 
+  // src/tema/tema.ts → isi_saldo.nominal_cepat; yang di luar batas toko tidak ditampilkan.
+  const cepat = bebas
+    ? Konfigurasi.nominalCepat().filter(
+        (x) => x >= (bebas.min ?? 0) && x <= (bebas.max ?? Infinity) && x % (bebas.step || 1) === 0,
+      )
+    : [];
+  function pilihNominal(v: string) {
+    setNominal(v);
+    setModeBebas(!!v);
+    if (v) {
+      setKupon(null);
+      setPesanKupon(null);
+    }
+  }
+
   async function cekKupon(kode: string, s: string | null) {
     if (!kode || !s) return;
     setSibukKupon(true);
@@ -142,6 +158,14 @@ export default function IsiSaldo() {
     <>
       {kepala}
       {sesi && !sesi.customer.email_verified ? <BannerVerifikasi /> : null}
+      {Konfigurasi.bonusIsi(store).map((b) => (
+        <div key={b.title} className="pesan pesan-info">
+          <Ikon nama="hadiah" kelas="ikon-kecil" />
+          <span>
+            <strong>{b.title}</strong> {t('hadiah.bonus_isi', { min: rupiah(b.min_purchase), nilai: b.display_value })}
+          </span>
+        </div>
+      ))}
       <div className="isi-saldo-tata">
         <div style={{ display: 'grid', gap: 20, minWidth: 0 }}>
           <h2 className="label">{t('isi_saldo.pilih')}</h2>
@@ -163,6 +187,15 @@ export default function IsiSaldo() {
           {bebas ? (
             <section className="kartu kartu-isi" style={{ display: 'grid', gap: 14 }}>
               <h2 style={{ fontSize: 16 }}>{t('isi_saldo.bebas')}</h2>
+              {cepat.length ? (
+                <div className="chip-baris">
+                  {cepat.map((x) => (
+                    <button key={x} type="button" className="chip" onClick={() => pilihNominal(String(x))}>
+                      {rupiah(x)}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               <Isian
                 id="nominal-bebas"
                 label={t('isi_saldo.bebas_isian')}
@@ -175,15 +208,7 @@ export default function IsiSaldo() {
                 autoFocus={modeBebas}
                 bantu={bantuBebas}
                 galat={modeBebas && nominal && !nominalSah ? bantuBebas : undefined}
-                onChange={(e) => {
-                  setNominal(e.target.value);
-                  const ada = !!e.target.value;
-                  setModeBebas(ada);
-                  if (ada) {
-                    setKupon(null);
-                    setPesanKupon(null);
-                  }
-                }}
+                onChange={(e) => pilihNominal(e.target.value)}
               />
             </section>
           ) : null}

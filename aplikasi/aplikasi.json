@@ -1,0 +1,18 @@
+{
+  "nama": "Toko Saya",
+  "id": "com.tokosaya.aplikasi",
+  "versi": "1.0.0",
+  "isi": "https://alamat-website-anda.com",
+  "warna": "#0f766e",
+  "ikon": "",
+  "ikon_latar": "",
+  "pembaruan": "",
+  "android": {
+    "orientasi": "bebas"
+  },
+  "desktop": {
+    "lebar": 1200,
+    "tinggi": 800,
+    "penerbit": ""
+  }
+}

@@ -1,0 +1,164 @@
+# Buat aplikasi Android (APK + AAB) dan desktop (Windows, macOS, Linux) tanpa memasang apa pun di komputer Anda.
+# Jalankan: tab Actions → Aplikasi → Run workflow. Hasil ada di bagian bawah halaman run (Artifacts), atau di Releases bila
+# "Terbitkan" dicentang. Isian aplikasi: aplikasi/aplikasi.json. Panduan: https://bangunweb.github.io/mitra-kit/pemula/aplikasi
+name: Aplikasi
+
+on:
+  workflow_dispatch:
+    inputs:
+      android:
+        description: Android (APK + AAB)
+        type: boolean
+        default: true
+      windows:
+        description: Windows (.exe)
+        type: boolean
+        default: true
+      macos:
+        description: macOS (.dmg)
+        type: boolean
+        default: false
+      linux:
+        description: Linux (.deb + .AppImage)
+        type: boolean
+        default: false
+      terbitkan:
+        description: Terbitkan ke Releases (tautan unduh untuk pelanggan)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aplikasi
+  cancel-in-progress: false
+
+env:
+  # Alamat dan kunci publik toko bila config.js tidak dikomit (kunci publik memang aman di aplikasi).
+  TOKO_API_URL: ${{ vars.TOKO_API_URL }}
+  TOKO_KEY: ${{ vars.TOKO_KEY }}
+
+jobs:
+  android:
+    if: inputs.android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: aplikasi/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Pasang pustaka
+        run: npm ci
+        working-directory: aplikasi
+      - name: Kunci tanda tangan
+        if: inputs.terbitkan
+        run: |
+          if [ -z "$KUNCI" ]; then
+            echo "::error::Kunci Android belum dipasang, jadi APK belum boleh dibagikan ke pelanggan. Lihat panduan bagian Kunci tanda tangan (npm run kunci)."
+            exit 1
+          fi
+        env:
+          KUNCI: ${{ secrets.ANDROID_KUNCI_BASE64 }}
+      - name: Buat APK + AAB
+        run: npm run android
+        working-directory: aplikasi
+        env:
+          ANDROID_KUNCI_BASE64: ${{ secrets.ANDROID_KUNCI_BASE64 }}
+          ANDROID_KUNCI_SANDI: ${{ secrets.ANDROID_KUNCI_SANDI }}
+          ANDROID_KUNCI_ALIAS: ${{ secrets.ANDROID_KUNCI_ALIAS }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: aplikasi/hasil/
+          if-no-files-found: error
+
+  pilih:
+    if: inputs.windows || inputs.macos || inputs.linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sistem: ${{ steps.p.outputs.sistem }}
+    steps:
+      - id: p
+        run: |
+          s='[]'
+          [ "${{ inputs.windows }}" = true ] && s=$(jq -c '. + ["windows-latest"]' <<< "$s")
+          [ "${{ inputs.macos }}" = true ] && s=$(jq -c '. + ["macos-latest"]' <<< "$s")
+          [ "${{ inputs.linux }}" = true ] && s=$(jq -c '. + ["ubuntu-22.04"]' <<< "$s")
+          echo "sistem=$s" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    needs: pilih
+    strategy:
+      fail-fast: false
+      matrix:
+        sistem: ${{ fromJSON(needs.pilih.outputs.sistem) }}
+    runs-on: ${{ matrix.sistem }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: aplikasi/package-lock.json
+      - name: Pustaka Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [ "$RUNNER_OS" = macOS ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
+        shell: bash
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            aplikasi/kerja/desktop/target
+          key: desktop-${{ runner.os }}-${{ hashFiles('aplikasi/desktop/Cargo.lock') }}
+      - name: Pasang pustaka
+        run: npm ci
+        working-directory: aplikasi
+      - name: Buat pemasang
+        run: npm run desktop -- ${{ runner.os == 'macOS' && '--universal' || '' }}
+        working-directory: aplikasi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ runner.os == 'Windows' && 'windows' || runner.os == 'macOS' && 'macos' || 'linux' }}
+          path: aplikasi/hasil/
+          if-no-files-found: error
+
+  terbitkan:
+    needs: [android, desktop]
+    if: ${{ !cancelled() && inputs.terbitkan && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: unduhan
+          merge-multiple: true
+      - name: Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(jq -r .versi aplikasi/aplikasi.json)
+          if gh release view "app-v$v" >/dev/null 2>&1; then
+            echo "::error::Versi $v sudah pernah diterbitkan. Naikkan \"versi\" di aplikasi/aplikasi.json."
+            exit 1
+          fi
+          rm -f unduhan/ikon-play-store-512.png unduhan/*.aab
+          gh release create "app-v$v" unduhan/* --title "$(jq -r .nama aplikasi/aplikasi.json) $v" --notes "Aplikasi versi $v" --latest

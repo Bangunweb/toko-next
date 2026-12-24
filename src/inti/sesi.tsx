@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { warnaMerek } from './alamat';
 import { cabutKunciChat, hapusJejakChat } from './chat';
+import { Konfigurasi } from './konfigurasi';
 import { t } from './teks';
 import { tokoBrowser } from './toko';
 
@@ -72,13 +73,21 @@ export function SesiProvider({ storeAwal, children }: { storeAwal: Store | null;
     // Selalu cek toko dari browser: memastikan origin terdaftar dan data terbaru.
     toko.store
       .get()
-      .then((s) => hidup && setStore(s))
+      .then((s) => hidup && setStore(Konfigurasi.terapkan(s)))
       .catch((e) => hidup && setGalatToko(e));
     return () => {
       hidup = false;
       lepas();
     };
   }, [toko]);
+
+  // Analitik dari src/tema/tema.ts: sekali per kunjungan.
+  const analitik = useRef(false);
+  useEffect(() => {
+    if (analitik.current) return;
+    analitik.current = true;
+    Konfigurasi.pasangAnalitik();
+  }, []);
 
   // Warna merek dari toko → variabel CSS.
   useEffect(() => {

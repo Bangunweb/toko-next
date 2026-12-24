@@ -1,3 +1,6 @@
+import type { NextConfig } from 'next';
+import { TEMA } from './src/tema/tema';
+
 // Konfigurasi Next.js (MILIK ANDA). Header keamanan dasar; CSP sengaja longgar agar mudah dipakai:
 // - script/style 'unsafe-inline' dibutuhkan Next.js tanpa nonce,
 // - connect-src hanya ke alamat API toko (dari NEXT_PUBLIC_TOKO_API_URL),
@@ -13,21 +16,28 @@ const api = (() => {
 })();
 const dev = process.env.NODE_ENV !== 'production';
 
+// Analitik (src/tema/tema.ts): hanya domain layanan yang dipakai yang dibuka.
+const a = TEMA.analitik || {};
+const google =
+  a.ga4 || a.gtm ? ' https://*.googletagmanager.com https://*.google-analytics.com https://*.google.com' : '';
+const meta = a.meta_pixel ? ' https://connect.facebook.net https://*.facebook.com' : '';
+const tiktok = a.tiktok_pixel ? ' https://analytics.tiktok.com https://*.tiktok.com' : '';
+const analitik = google + meta + tiktok;
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline'${analitik}${dev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' data:${api ? ` ${api}` : ''}${dev ? ' ws:' : ''}`,
+  `connect-src 'self' data:${api ? ` ${api}` : ''}${analitik}${dev ? ' ws:' : ''}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
 ].join('; ');
 
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {

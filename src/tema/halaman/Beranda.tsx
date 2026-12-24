@@ -4,7 +4,7 @@
 // Semua angka dari API; bonus paket dan kalkulator hanya perkiraan tampilan. MILIK ANDA.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { angka, rupiah } from '@/inti/format';
 import { useModel, usePaket } from '@/inti/hooks';
 import {
@@ -26,11 +26,13 @@ import {
   URUTAN,
   urlDetail,
 } from '@/inti/katalog';
+import { type BagianBeranda, Konfigurasi } from '@/inti/konfigurasi';
 import type { DataPublik } from '@/inti/server';
 import { useSesi } from '@/inti/sesi';
 import { t, tDaftar } from '@/inti/teks';
 import { IkonJenis, ikonJenis, KodeInteraktif, LogoModel, SalinBaris, TabelPaket, useAjak } from '../Etalase';
 import { Ikon } from '../ikon';
+import { Spanduk } from '../Promosi';
 
 const strip = (n: number | null | undefined) => (typeof n === 'number' ? rupiah(n) : '-');
 
@@ -55,6 +57,10 @@ export default function Beranda({ awal }: { awal: DataPublik }) {
   const jenisEtalase =
     pilihEtalase && jenisAda.includes(pilihEtalase) ? pilihEtalase : jenisAda.includes('text') ? 'text' : jenisAda[0];
   const adaPenyedia = daftarPenyedia.length > 1;
+  // Susunan dari src/tema/tema.ts → beranda.urutan; latar abu berselang-seling mengikuti susunan itu.
+  const kosong: Record<string, boolean> = { penyedia: !adaPenyedia, etalase: !jenisAda.length, paket: !paket.length };
+  const tampil = Konfigurasi.bagianBeranda().filter((x) => !kosong[x]);
+  const latar = (x: BagianBeranda) => `seksi${tampil.indexOf(x) % 2 === 0 ? ' seksi-abu' : ''}`;
 
   /* ---------- hero ---------- */
   const hero = (
@@ -182,7 +188,7 @@ export default function Beranda({ awal }: { awal: DataPublik }) {
 
   /* ---------- penyedia ---------- */
   const seksiPenyedia = adaPenyedia ? (
-    <section className="seksi seksi-abu" id="penyedia">
+    <section className={latar('penyedia')} id="penyedia">
       <div className="wadah">
         <div className="seksi-kepala">
           <div>
@@ -317,7 +323,7 @@ export default function Beranda({ awal }: { awal: DataPublik }) {
   const hemat = jenisEtalase ? batasHemat(jenisEtalase) : Number.NEGATIVE_INFINITY;
   const jenisMedia = (['video', 'music', 'audio'] as Jenis[]).filter((j) => models.some((m) => jenis(m) === j));
   const seksiEtalase = jenisAda.length ? (
-    <section className="seksi" id="etalase">
+    <section className={latar('etalase')} id="etalase">
       <div className="wadah">
         <div className="etalase-kepala">
           <div>
@@ -360,7 +366,7 @@ export default function Beranda({ awal }: { awal: DataPublik }) {
     .filter((j) => perJenis[j])
     .map((j): [JenisKode, ModelEtalase | null] => [j, contohModel(models, j)]);
   const seksiDev = (
-    <section className={`seksi${adaPenyedia ? ' seksi-abu' : ''}`} id="developer">
+    <section className={latar('developer')} id="developer">
       <div className="wadah dev">
         <div>
           <span className="label-seksi">{t('beranda.dev_label')}</span>
@@ -392,7 +398,7 @@ export default function Beranda({ awal }: { awal: DataPublik }) {
   /* ---------- harga ---------- */
   const seksiHarga =
     dataPaket && paket.length ? (
-      <section className="seksi" id="paket">
+      <section className={latar('paket')} id="paket">
         <div className="wadah">
           <div className="seksi-kepala">
             <div>
@@ -408,7 +414,7 @@ export default function Beranda({ awal }: { awal: DataPublik }) {
 
   /* ---------- kalkulator + langkah ---------- */
   const seksiKalkulator = (
-    <section className="seksi seksi-abu" id="kalkulator">
+    <section className={latar('kalkulator')} id="kalkulator">
       <div className="wadah" style={{ display: 'grid', gap: 16 }}>
         <div className="seksi-kepala" style={{ marginBottom: 20 }}>
           <div>
@@ -434,8 +440,29 @@ export default function Beranda({ awal }: { awal: DataPublik }) {
   );
 
   /* ---------- FAQ & ajakan ---------- */
+  const ajakan = (
+    <div className="ajakan">
+      <div>
+        <h2>
+          {Number.isFinite(minimum)
+            ? t('beranda.ajakan_judul_min', { min: rupiah(minimum) })
+            : t('beranda.ajakan_judul')}
+        </h2>
+        <p>{t('beranda.ajakan_sub_v2')}</p>
+      </div>
+      <div className="ajakan-aksi">
+        <Link className="tombol tombol-utama" href={masuk ? '/dasbor/isi-saldo' : '/daftar'}>
+          {masuk ? t('dasbor.isi_saldo') : t('nav.daftar_gratis')}
+          <Ikon nama="panah" kelas="ikon-kecil" />
+        </Link>
+        <Link className="tombol" href="/model">
+          {t('beranda.lihat_model')}
+        </Link>
+      </div>
+    </div>
+  );
   const seksiFaq = (
-    <section className="seksi" id="faq">
+    <section className={latar('faq')} id="faq">
       <div className="wadah">
         <div className="seksi-kepala">
           <div>
@@ -454,38 +481,32 @@ export default function Beranda({ awal }: { awal: DataPublik }) {
             </details>
           ))}
         </div>
-        <div className="ajakan" style={{ marginTop: 64 }}>
-          <div>
-            <h2>
-              {Number.isFinite(minimum)
-                ? t('beranda.ajakan_judul_min', { min: rupiah(minimum) })
-                : t('beranda.ajakan_judul')}
-            </h2>
-            <p>{t('beranda.ajakan_sub_v2')}</p>
-          </div>
-          <div className="ajakan-aksi">
-            <Link className="tombol tombol-utama" href={masuk ? '/dasbor/isi-saldo' : '/daftar'}>
-              {masuk ? t('dasbor.isi_saldo') : t('nav.daftar_gratis')}
-              <Ikon nama="panah" kelas="ikon-kecil" />
-            </Link>
-            <Link className="tombol" href="/model">
-              {t('beranda.lihat_model')}
-            </Link>
-          </div>
-        </div>
+        <div style={{ marginTop: 64 }}>{ajakan}</div>
       </div>
     </section>
   );
 
+  const seksi = {
+    penyedia: seksiPenyedia,
+    etalase: seksiEtalase,
+    developer: seksiDev,
+    paket: seksiHarga,
+    kalkulator: seksiKalkulator,
+    faq: seksiFaq,
+  };
+
   return (
     <>
+      <Spanduk />
       {hero}
-      {seksiPenyedia}
-      {seksiEtalase}
-      {seksiDev}
-      {seksiHarga}
-      {seksiKalkulator}
-      {seksiFaq}
+      {tampil.map((x) => (
+        <Fragment key={x}>{seksi[x]}</Fragment>
+      ))}
+      {tampil.includes('faq') ? null : (
+        <section className="seksi">
+          <div className="wadah">{ajakan}</div>
+        </section>
+      )}
     </>
   );
 }

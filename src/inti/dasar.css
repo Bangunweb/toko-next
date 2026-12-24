@@ -126,6 +126,36 @@
   }
 }
 
+/* Selalu gelap (tema/tema.js → tampilan.mode: 'gelap'): isi sama dengan blok di atas. */
+:root[data-tema="gelap"] {
+  --latar: #0d1110;
+  --latar-2: #121716;
+  --kartu: #151b19;
+  --tinta: #e8ecea;
+  --tinta-2: #b4bdb9;
+  --tinta-3: #8b9591;
+  --garis: #252d2a;
+  --garis-kuat: #34403c;
+  --kode-latar: #111614;
+  --kode-tinta: #dbe3df;
+  --kode-kunci: #f0a070;
+  --kode-str: #6fd3bf;
+  --kode-kom: #7d8783;
+  --kode-fn: #8db4ff;
+  --kode-num: #c4a5ff;
+  --merek-tautan: color-mix(in oklab, var(--warna-merek) 62%, #ffffff);
+  --aksen-50: color-mix(in oklab, var(--warna-merek) 14%, var(--kartu));
+  --aksen-100: color-mix(in oklab, var(--warna-merek) 24%, var(--kartu));
+  --sukses: #4ccf8e;
+  --sukses-lembut: #10261c;
+  --peringatan: #f0b45a;
+  --peringatan-lembut: #2a1f0e;
+  --bahaya: #ff8a80;
+  --bahaya-lembut: #2c1414;
+  --bayangan-angkat: 0 16px 40px -16px rgb(0 0 0 / 60%);
+  color-scheme: dark;
+}
+
 /* ===== DASAR ===== */
 *,
 *::before,
@@ -346,6 +376,10 @@ main {
   :root:not([data-tema="terang"]) .logo-ai-mono {
     filter: invert(1) hue-rotate(180deg);
   }
+}
+
+:root[data-tema="gelap"] .logo-ai-mono {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 /* ===== BANNER MODE CONTOH / PERINGATAN ===== */
@@ -4938,5 +4972,138 @@ body.tata-dasbor .toast-wadah {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ===== v1.5: PENGUMUMAN, TOMBOL WHATSAPP, UNDUH APLIKASI ===== */
+.banner-pengumuman {
+  background: var(--warna-merek);
+  color: var(--merek-teks);
+  border-bottom: 0;
+}
+
+.banner-pengumuman .wadah {
+  align-items: center;
+  justify-content: center;
+}
+
+.banner-pengumuman a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.banner-tutup {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wa-melayang {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #1f8f4e;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 22%);
+}
+
+.wa-melayang .ikon {
+  width: 26px;
+  height: 26px;
+}
+
+.kaki .kaki-unduh {
+  margin-top: 24px;
+}
+
+.spanduk .wadah {
+  display: flex;
+  gap: 14px;
+  padding-top: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.spanduk .wadah > * {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+
+.spanduk img {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.popup-gambar {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: var(--radius-kecil);
+}
+
+.hadiah-kartu {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+
+.hadiah-kartu > .ikon {
+  width: 28px;
+  height: 28px;
+  color: var(--merek-tautan);
+}
+
+.hadiah-kartu h2 {
+  font-size: 16px;
+}
+
+.hadiah-nilai {
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.hadiah-kode {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+@media (max-width: 560px) {
+  .hadiah-kartu {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .hadiah-kartu .tombol {
+    grid-column: 1 / -1;
+  }
+
+  .hadiah-kode {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

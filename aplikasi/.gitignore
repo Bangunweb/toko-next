@@ -1,0 +1,8 @@
+node_modules/
+kerja/
+hasil/
+# Kunci tanda tangan aplikasi: JANGAN pernah dikomit. Simpan cadangannya di tempat aman.
+kunci/
+*.jks
+*.p12
+*.keystore

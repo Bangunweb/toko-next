@@ -1,5 +1,6 @@
 // INTI — jangan diedit. Alur pembayaran: buat pesanan → tagihan QRIS → tunggu lunas → saldo terbaru.
 import type { Customer, Order, Toko } from '@bangunweb/toko';
+import { Konfigurasi } from './konfigurasi';
 
 export interface Pilihan {
   package?: string | null;
@@ -27,7 +28,10 @@ export async function pantauPesanan(
     onUpdate: opsi.onUpdate,
   });
   let pelanggan: Customer | null = null;
-  if (akhir.status === 'paid') pelanggan = await toko.me.get().catch(() => null);
+  if (akhir.status === 'paid') {
+    Konfigurasi.lacak('beli', { id: akhir.id, nilai: akhir.total });
+    pelanggan = await toko.me.get().catch(() => null);
+  }
   return { pesanan: akhir, pelanggan };
 }
 

@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import { alamatSitus, warnaMerek } from '@/inti/alamat';
 import { logoAman } from '@/inti/katalog';
+import { Konfigurasi } from '@/inti/konfigurasi';
 import { dataPublik } from '@/inti/server';
 import { Kerangka } from '@/tema/Kerangka';
 // Urutan penting: gaya dasar (ikut pembaruan otomatis, berisi huruf self-host) dulu, lalu token/aturan milik Anda.
@@ -36,8 +37,9 @@ export default async function TataUtama({ children }: { children: ReactNode }) {
   const gaya = (
     w ? { '--warna-merek': w.merek, '--merek-teks': w.teks, ...(w.tautan ? { '--tautan-terang': w.tautan } : {}) } : {}
   ) as CSSProperties;
+  const tampilan = Konfigurasi.tampilan();
   return (
-    <html lang="id" style={gaya}>
+    <html lang="id" data-tema={tampilan.mode || undefined} style={{ ...gaya, ...tampilan.gaya }}>
       <Kerangka store={store}>{children}</Kerangka>
     </html>
   );

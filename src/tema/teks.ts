@@ -3,6 +3,8 @@
  * {nama} di dalam teks diganti otomatis, misalnya {toko} = nama toko.
  * Jangan menghapus kunci; kalau tidak dipakai, biarkan saja.
  */
+export { TEMA } from './tema';
+
 export const TEKS = {
   umum: {
     memuat: 'Memuat…',
@@ -44,6 +46,33 @@ export const TEKS = {
     faq: 'FAQ',
     // v1.2: tampil bila Layanan (VPS, domain, hosting, AI Studio) dinyalakan di panel mitra
     layanan: 'Layanan',
+  },
+  // v1.5: hadiah token (menu Event di panel mitra)
+  hadiah: {
+    judul: 'Hadiah',
+    sub: 'Token gratis dari toko. Langsung masuk ke saldo Anda.',
+    kode: 'Punya kode hadiah?',
+    isi_kode: 'Isi kode hadiah dulu.',
+    tukar: 'Tukar kode',
+    ambil: 'Ambil',
+    checkin: 'Check-in hari ini',
+    besok: 'Kembali besok',
+    sudah: 'Sudah diambil',
+    hari_ke: 'Hari {n} dari {maks}',
+    sampai: 'Sampai {tanggal}',
+    masuk: '{nilai} masuk ke saldo Anda.',
+    kosong: 'Belum ada hadiah saat ini.',
+    riwayat: 'Yang sudah Anda ambil',
+    bonus_isi: 'Isi saldo minimal {min}, dapat tambahan {nilai}.',
+  },
+  // v1.5: pengaturan di src/tema/tema.ts
+  pengumuman: { label: 'Pengumuman', lihat: 'Lihat' },
+  aplikasi: {
+    judul: 'Aplikasi',
+    android: 'Android (APK)',
+    windows: 'Windows',
+    mac: 'macOS',
+    linux: 'Linux',
   },
   kaki: {
     produk: 'Produk',
@@ -355,6 +384,7 @@ export const TEKS = {
       ringkasan: 'Ringkasan',
       isi_saldo: 'Isi saldo',
       riwayat: 'Riwayat',
+      hadiah: 'Hadiah',
       kunci: 'Kunci API',
       pemakaian: 'Pemakaian',
       chat: 'Playground',
@@ -978,6 +1008,7 @@ export const TEKS = {
     isi_saldo: 'Isi saldo',
     tagihan: 'Tagihan',
     riwayat: 'Riwayat',
+    hadiah: 'Hadiah',
     kunci: 'Kunci API',
     pemakaian: 'Pemakaian',
     chat: 'Chat AI',

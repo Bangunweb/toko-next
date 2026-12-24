@@ -29,6 +29,8 @@ export function pesanGalat(e: unknown): string {
  */
 export function modePengembang(): boolean {
   if (typeof window === 'undefined') return false;
+  // Aplikasi Android/desktop juga beralamat localhost, tetapi penggunanya pelanggan.
+  if ((window as { TOKO_APLIKASI?: unknown }).TOKO_APLIKASI) return false;
   const host = window.location.hostname;
   return (
     host === 'localhost' ||

@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { jalurAman } from '@/inti/alamat';
 import { galatIsian, kodeGalat, pesanGalat } from '@/inti/galat';
+import { Konfigurasi } from '@/inti/konfigurasi';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { Isian, Pesan } from '../Isian';
 import { Ikon, LogoGoogle } from '../ikon';
 import { KartuAuth } from '../Komponen';
+import { BonusDaftar } from '../Promosi';
 import { Tombol } from '../Tombol';
 
 export default function Daftar() {
@@ -67,6 +69,7 @@ export default function Daftar() {
         if (k !== 'timeout' && k !== 'network_error') throw err;
         await toko.auth.register(isian);
       }
+      Konfigurasi.lacak('daftar');
       sessionStorage.removeItem('toko-ref');
       sessionStorage.removeItem('toko-dari');
       router.replace(ke ? `/verifikasi?ke=${encodeURIComponent(ke)}` : '/verifikasi');
@@ -80,6 +83,7 @@ export default function Daftar() {
 
   return (
     <KartuAuth judul={t('daftar.judul')} sub={t('daftar.sub')}>
+      <BonusDaftar />
       <form className="form" noValidate onSubmit={kirim}>
         <div aria-live="polite">{galat ? <Pesan jenis="galat">{galat}</Pesan> : null}</div>
         {ref && store?.features?.referral ? (

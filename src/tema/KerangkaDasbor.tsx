@@ -1,18 +1,20 @@
 'use client';
 // Kerangka dasbor: sidebar bergrup (PC), bilah atas (judul + saldo pil + Isi saldo), nav bawah 5 tab + laci menu (HP).
 // Saldo dimuat sekali di sini dan dibagikan ke halaman lewat useSaldoDasbor(). MILIK ANDA.
-import type { Customer } from '@bangunweb/toko';
+import type { Customer, Store } from '@bangunweb/toko';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { angka } from '@/inti/format';
 import { inisial } from '@/inti/katalog';
+import { Konfigurasi } from '@/inti/konfigurasi';
 import { useSesi, WajibMasuk } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { BannerContoh } from './BannerContoh';
 import { Ikon, type NamaIkon } from './ikon';
 import { Memuat } from './Komponen';
 import { Logo } from './Logo';
+import { Pengumuman } from './Promosi';
 
 type Menu = [string, string, NamaIkon];
 
@@ -44,6 +46,7 @@ const GRUP_DASBOR: [string | null, Menu[]][] = [
     'saldo',
     [
       ['/dasbor/isi-saldo', 'isi_saldo', 'dompet'],
+      ['/dasbor/hadiah', 'hadiah', 'hadiah'],
       ['/dasbor/riwayat', 'riwayat', 'riwayat'],
       ['/dasbor/tagihan', 'tagihan', 'struk'],
     ],
@@ -77,6 +80,14 @@ export function useSaldoDasbor(): NilaiSaldo {
   return k;
 }
 
+/** Menu yang dimatikan di src/tema/tema.ts (atau halaman Hadiah bila toko tidak memakai Event) tidak ditampilkan. */
+function menuDasbor(j: string, store: Store | null): boolean {
+  if (j === '/dasbor/chat') return Konfigurasi.fitur('chat');
+  if (j === '/panduan') return Konfigurasi.menuTampil('panduan');
+  if (j === '/dasbor/hadiah') return Konfigurasi.hadiahDiSini(store);
+  return true;
+}
+
 function GrupNav({ jalur }: { jalur: string }) {
   const { store } = useSesi();
   // Grup Layanan hanya bila toko menjual layanan yang bisa dipesan di sini.
@@ -84,12 +95,14 @@ function GrupNav({ jalur }: { jalur: string }) {
   return tampil.map(([grup, daftar]) => (
     <div key={grup || 'utama'} className="grup-nav">
       {grup ? <small>{t(`dasbor.grup.${grup}`)}</small> : null}
-      {daftar.map(([j, k, i]) => (
-        <Link key={j} href={j} aria-current={aktifDi(jalur, j) ? 'page' : undefined}>
-          <Ikon nama={i} />
-          {t(`dasbor.menu.${k}`)}
-        </Link>
-      ))}
+      {daftar
+        .filter(([j]) => menuDasbor(j, store))
+        .map(([j, k, i]) => (
+          <Link key={j} href={j} aria-current={aktifDi(jalur, j) ? 'page' : undefined}>
+            <Ikon nama={i} />
+            {t(`dasbor.menu.${k}`)}
+          </Link>
+        ))}
     </div>
   ));
 }
@@ -166,6 +179,7 @@ export function KerangkaDasbor({ children }: { children: ReactNode }) {
           </aside>
         </div>
         <div className="das-utama">
+          <Pengumuman />
           <BannerContoh />
           <header className="das-atas">
             <button
@@ -193,7 +207,7 @@ export function KerangkaDasbor({ children }: { children: ReactNode }) {
           </main>
         </div>
         <nav className="nav-bawah" aria-label="Dasbor">
-          {NAV_BAWAH.map(([j, k, i]) => (
+          {NAV_BAWAH.filter(([j]) => menuDasbor(j, store)).map(([j, k, i]) => (
             <Link key={j} href={j} aria-current={jalur === j ? 'page' : undefined}>
               <Ikon nama={i} />
               {t(`dasbor.menu.${k}`)}

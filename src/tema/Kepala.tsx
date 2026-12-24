@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { urlAman } from '@/inti/alamat';
+import { Konfigurasi } from '@/inti/konfigurasi';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { Ikon, type NamaIkon } from './ikon';
@@ -21,9 +22,21 @@ export function Kepala() {
   const { store, sesi } = useSesi();
   // Layanan (VPS, domain, hosting, GPU, AI Studio): halaman /layanan bila bisa dipesan lewat API, selain itu alamat toko.
   const layanan = store?.features?.service_orders ? '/layanan' : urlAman(store?.services_url);
-  const nav: typeof NAV_PUBLIK = layanan
-    ? [...NAV_PUBLIK.slice(0, 2), [layanan, 'nav.layanan', 'lapis'], ...NAV_PUBLIK.slice(2)]
-    : NAV_PUBLIK;
+  // Susunan dari src/tema/tema.ts → menu. Bagian beranda yang disembunyikan tidak ikut di menu.
+  const { bawaan, tambah } = Konfigurasi.menu<(typeof NAV_PUBLIK)[number]>(
+    layanan ? [...NAV_PUBLIK.slice(0, 2), [layanan, 'nav.layanan', 'lapis'], ...NAV_PUBLIK.slice(2)] : NAV_PUBLIK,
+  );
+  const bagian: string[] = Konfigurasi.bagianBeranda();
+  const nav: [string, string, NamaIkon][] = [
+    ...bawaan
+      .filter(([j]) => !j.startsWith('/#') || bagian.includes(j.slice(2)))
+      .map(([j, k, i]): [string, string, NamaIkon] => [j, t(k), i]),
+    ...tambah.map((x): [string, string, NamaIkon] => [
+      x.alamat,
+      x.teks,
+      /^https:/.test(x.alamat) ? 'eksternal' : 'kanan',
+    ]),
+  ];
   const jalur = usePathname();
   const [buka, setBuka] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tutup menu tiap pindah halaman
@@ -38,7 +51,7 @@ export function Kepala() {
         <nav className="nav" aria-label="Utama">
           {nav.map(([j, k]) => (
             <Link key={j} href={j} aria-current={aktif(j)}>
-              {t(k)}
+              {k}
             </Link>
           ))}
         </nav>
@@ -74,7 +87,7 @@ export function Kepala() {
         {nav.map(([j, k, i]) => (
           <Link key={j} href={j} aria-current={aktif(j)} onClick={() => setBuka(false)}>
             <Ikon nama={i} />
-            {t(k)}
+            {k}
           </Link>
         ))}
         {sesi ? (

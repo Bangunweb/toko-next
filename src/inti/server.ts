@@ -2,6 +2,7 @@
 // Galat apa pun TIDAK menggagalkan halaman: data kosong → komponen klien memuat ulang di browser.
 import { createToko, type Model, type PackageList, type Store } from '@bangunweb/toko';
 import { cache } from 'react';
+import { Konfigurasi } from './konfigurasi';
 import { APP_VERSION, KONFIG } from './toko';
 
 export interface DataPublik {
@@ -33,7 +34,7 @@ const ambil = cache(async (): Promise<DataPublik> => {
   }
   const [s, p, m] = await Promise.allSettled([toko.store.get(), toko.store.packages(), toko.store.models()]);
   return {
-    store: s.status === 'fulfilled' ? s.value : null,
+    store: s.status === 'fulfilled' ? Konfigurasi.terapkan(s.value) : null,
     paket: p.status === 'fulfilled' ? p.value : null,
     models: m.status === 'fulfilled' ? m.value : null,
   };

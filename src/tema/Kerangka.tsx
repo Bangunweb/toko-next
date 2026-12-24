@@ -12,6 +12,7 @@ import { t } from '@/inti/teks';
 import { BannerContoh } from './BannerContoh';
 import { Kaki } from './Kaki';
 import { Kepala } from './Kepala';
+import { Pengumuman, Popup, TombolWa } from './Promosi';
 import { ToastProvider } from './Toast';
 
 const HALAMAN_AUTH = ['/masuk', '/daftar', '/lupa-sandi', '/atur-sandi', '/verifikasi'];
@@ -34,12 +35,19 @@ export function Kerangka({ store, children }: { store: Store | null; children: R
             children
           ) : (
             <>
+              <Pengumuman />
               <BannerContoh />
               <Kepala />
               <main id="isi" tabIndex={-1}>
                 {children}
               </main>
-              {tata === 'auth' ? null : <Kaki />}
+              {tata === 'auth' ? null : (
+                <>
+                  <Kaki />
+                  <TombolWa />
+                  <Popup />
+                </>
+              )}
             </>
           )}
         </ToastProvider>

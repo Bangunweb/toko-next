@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { bacaLog, kirimChat, lupakanKunciChat, siapkanKunciChat, simpanLog } from '@/inti/chat';
 import { dibatalkan, pesanGalat } from '@/inti/galat';
 import { useMuat } from '@/inti/hooks';
+import { Konfigurasi } from '@/inti/konfigurasi';
 import { renderMarkdown } from '@/inti/markdown';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
@@ -13,6 +14,8 @@ import { Ikon } from '../../ikon';
 import { JudulDasbor, Kosong, KotakGalat, Memuat, TombolSalin } from '../../Komponen';
 
 const BATAS_RIWAYAT = 20;
+// src/tema/tema.ts → chat.arahan
+const { arahan } = Konfigurasi.chat();
 
 function Jawaban({ teks, mengalir }: { teks: string; mengalir?: boolean }) {
   return (
@@ -54,7 +57,10 @@ export default function Chat() {
     if (!p) return;
     setLog(bacaLog(toko, p.id));
     const simpan = localStorage.getItem(`toko-chat-model:${toko.apiUrl}:${p.id}`);
-    setModel((m) => m || (simpan && bisa.some((x) => x.id === simpan) ? simpan : bisa[0]?.id || ''));
+    setModel(
+      (m) =>
+        m || [simpan, Konfigurasi.chat().model].find((c) => c && bisa.some((x) => x.id === c)) || bisa[0]?.id || '',
+    );
   }, [p?.id]);
 
   // Gulir ke bawah saat ada pesan / potongan baru (bila pengguna dekat bawah).
@@ -103,7 +109,7 @@ export default function Chat() {
       jawab = await kirimChat(toko, {
         apiKey: kunci.current,
         model,
-        messages: baru.slice(-BATAS_RIWAYAT),
+        messages: [...(arahan ? [{ role: 'system' as const, content: arahan }] : []), ...baru.slice(-BATAS_RIWAYAT)],
         signal: ac.signal,
         onPotongan: (s) => {
           jawab = s;

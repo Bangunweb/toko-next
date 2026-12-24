@@ -1,0 +1,27 @@
+{
+  "name": "aplikasi-toko",
+  "version": "1.5.0",
+  "private": true,
+  "description": "Buat aplikasi Android dan desktop dari website toko.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "cek": "node skrip/cek.mjs",
+    "android": "node skrip/android.mjs",
+    "android:buka": "node skrip/android.mjs --buka",
+    "desktop": "node skrip/desktop.mjs",
+    "desktop:coba": "node skrip/desktop.mjs --coba",
+    "kunci": "node skrip/kunci.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@tauri-apps/cli": "2.13.1",
+    "node-forge": "1.4.5",
+    "sharp": "0.35.6"
+  }
+}
