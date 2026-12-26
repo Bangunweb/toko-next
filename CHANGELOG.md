@@ -1,5 +1,16 @@
 # toko-next
 
+## 1.6.0
+
+### Minor Changes
+
+- a99514e: Halaman Lagu, video & suara (buat musik, suara, video AI dari dasbor) dan `toko.ai.gateway` untuk gerbang media.
+
+### Patch Changes
+
+- Updated dependencies [a99514e]
+  - @bangunweb/toko@1.6.0
+
 ## 1.5.1
 
 ### Patch Changes

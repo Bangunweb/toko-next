@@ -21,7 +21,15 @@ export const TEMA: Tema = {
 
   // promosi_panel = banner, popup, dan bonus yang Anda atur di panel mitra.
   // false = disembunyikan. Fitur yang mati di panel tidak bisa dinyalakan dari sini.
-  fitur: { masuk_google: true, chat: true, layanan: true, nominal_bebas: true, undangan: true, promosi_panel: true },
+  fitur: {
+    masuk_google: true,
+    chat: true,
+    media: true,
+    layanan: true,
+    nominal_bebas: true,
+    undangan: true,
+    promosi_panel: true,
+  },
 
   // Baris di paling atas. Tanggal: '2026-12-31'. Kosongkan teks = tidak tampil.
   pengumuman: { teks: '', tombol: '', alamat: '', mulai: '', sampai: '', bisa_ditutup: true },

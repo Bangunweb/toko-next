@@ -4,7 +4,8 @@ import { TEMA } from './src/tema/tema';
 // Konfigurasi Next.js (MILIK ANDA). Header keamanan dasar; CSP sengaja longgar agar mudah dipakai:
 // - script/style 'unsafe-inline' dibutuhkan Next.js tanpa nonce,
 // - connect-src hanya ke alamat API toko (dari NEXT_PUBLIC_TOKO_API_URL),
-// - img-src https: karena logo toko dan gambar QR dimuat dari server toko.
+// - img-src https: karena logo toko dan gambar QR dimuat dari server toko,
+// - media-src blob: untuk memutar hasil lagu/suara/video yang disimpan di perangkat.
 // Perketat sesuai kebutuhan (lihat docs: profesional/sesi-dan-keamanan).
 
 const api = (() => {
@@ -29,6 +30,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${analitik}${dev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
+  // v1.6: hasil Lagu, video & suara diputar dari blob lokal (IndexedDB).
+  "media-src 'self' blob:",
   "font-src 'self' data:",
   `connect-src 'self' data:${api ? ` ${api}` : ''}${analitik}${dev ? ' ws:' : ''}`,
   "frame-ancestors 'none'",

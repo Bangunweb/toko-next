@@ -20,6 +20,8 @@ export interface Tema {
   fitur?: {
     masuk_google?: boolean;
     chat?: boolean;
+    /** v1.6: halaman Lagu, video & suara (dasbor/media). */
+    media?: boolean;
     layanan?: boolean;
     nominal_bebas?: boolean;
     undangan?: boolean;

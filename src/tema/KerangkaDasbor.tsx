@@ -25,6 +25,7 @@ const GRUP_DASBOR: [string | null, Menu[]][] = [
     [
       ['/dasbor', 'ringkasan', 'kisi'],
       ['/dasbor/chat', 'chat', 'chat'],
+      ['/dasbor/media', 'media', 'musik'],
     ],
   ],
   [
@@ -83,6 +84,7 @@ export function useSaldoDasbor(): NilaiSaldo {
 /** Menu yang dimatikan di src/tema/tema.ts (atau halaman Hadiah bila toko tidak memakai Event) tidak ditampilkan. */
 function menuDasbor(j: string, store: Store | null): boolean {
   if (j === '/dasbor/chat') return Konfigurasi.fitur('chat');
+  if (j === '/dasbor/media') return Konfigurasi.fitur('media');
   if (j === '/panduan') return Konfigurasi.menuTampil('panduan');
   if (j === '/dasbor/hadiah') return Konfigurasi.hadiahDiSini(store);
   return true;

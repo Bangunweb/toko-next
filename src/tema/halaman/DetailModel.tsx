@@ -17,6 +17,7 @@ import {
   penyedia,
   urlDetail,
 } from '@/inti/katalog';
+import { Konfigurasi } from '@/inti/konfigurasi';
 import { useSesi } from '@/inti/sesi';
 import { t, tDaftar } from '@/inti/teks';
 import { KodeInteraktif, LogoModel, useAjak, useSalin } from '../Etalase';
@@ -148,6 +149,13 @@ export default function DetailModel({
   // Harga
   const paketNilai = ((dataPaket?.packages || []) as PaketEtalase[]).filter((x) => nilaiSaldo(x) !== null);
   const adalahMedia = media(m);
+  // v1.6: model musik/suara/video bisa langsung dicoba di dasbor/media.
+  const kategori = m.category;
+  const bisaBuat =
+    adalahMedia &&
+    (kategori === 'music' || kategori === 'speech' || kategori === 'video') &&
+    Konfigurasi.fitur('media');
+  const alamatBuat = `/dasbor/media?model=${encodeURIComponent(m.id)}`;
   const rincianHarga = adalahMedia ? (
     <>
       <div className="besar">{rupiah(m.price)}</div>
@@ -240,9 +248,15 @@ export default function DetailModel({
           </p>
           <div className="kartu detail-harga-hp">
             <div>{rincianHarga}</div>
-            <Link className="tombol tombol-utama" href={ajak('/dasbor/isi-saldo')}>
-              {t('dasbor.isi_saldo')}
-            </Link>
+            {bisaBuat ? (
+              <Link className="tombol tombol-utama" href={ajak(alamatBuat)}>
+                {t(`detail.buat_media.${kategori}`)}
+              </Link>
+            ) : (
+              <Link className="tombol tombol-utama" href={ajak('/dasbor/isi-saldo')}>
+                {t('dasbor.isi_saldo')}
+              </Link>
+            )}
           </div>
           <div className="spek">
             {spek.map(([a, b]) => (
@@ -352,9 +366,18 @@ export default function DetailModel({
             {perPaket}
             <hr />
             <div className="detail-aksi">
-              <Link className="tombol tombol-utama tombol-besar" href={ajak('/dasbor/isi-saldo')}>
+              {bisaBuat ? (
+                <Link className="tombol tombol-utama tombol-besar" href={ajak(alamatBuat)}>
+                  {t(`detail.buat_media.${kategori}`)}
+                  <Ikon nama="panah" kelas="ikon-kecil" />
+                </Link>
+              ) : null}
+              <Link
+                className={`tombol ${bisaBuat ? '' : 'tombol-utama '}tombol-besar`}
+                href={ajak('/dasbor/isi-saldo')}
+              >
                 {t('dasbor.isi_saldo')}
-                <Ikon nama="panah" kelas="ikon-kecil" />
+                {bisaBuat ? null : <Ikon nama="panah" kelas="ikon-kecil" />}
               </Link>
               <Link className="tombol tombol-besar" href={ajak('/dasbor/kunci')}>
                 <Ikon nama="kunci" kelas="ikon-kecil" />
